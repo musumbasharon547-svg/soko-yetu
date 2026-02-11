@@ -1,0 +1,3283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Portal - SokoYetu</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0"></script>
+    <script src="supabase-config.js"></script>
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --primary-dark: #E85A2D;
+            --secondary: #004E89;
+            --accent: #F7B801;
+            --success: #00A878;
+            --info: #17a2b8;
+            --danger: #dc3545;
+            --dark: #1A1A2E;
+            --light: #F8F9FA;
+            --gray: #6C757D;
+            --gray-light: #e9ecef;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --shadow-hover: 0 8px 30px rgba(0,0,0,0.15);
+            --radius: 12px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f5;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .header-btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-btn:hover {
+            background: white;
+            color: var(--primary);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Auth Container */
+        .auth-container {
+            max-width: 700px;
+            margin: 2rem auto;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .auth-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .auth-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-header p {
+            opacity: 0.9;
+        }
+
+        .auth-tabs {
+            display: flex;
+            border-bottom: 2px solid var(--gray-light);
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 1rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--gray);
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .auth-tab.active {
+            color: var(--primary);
+        }
+
+        .auth-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary);
+        }
+
+        .auth-body {
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-label span {
+            color: var(--danger);
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: var(--radius);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255,107,53,0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-row.three-col {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .checkbox-group input {
+            width: 20px;
+            height: 20px;
+            margin-top: 0.2rem;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            font-size: 0.9rem;
+            color: var(--gray);
+            cursor: pointer;
+        }
+
+        .checkbox-group a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255,107,53,0.3);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 1rem;
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,107,53,0.05);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-success:hover {
+            background: #008f6a;
+        }
+
+        .auth-footer {
+            text-align: center;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-top: 1px solid var(--gray-light);
+        }
+
+        .auth-footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* Dashboard Layout */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+            min-height: calc(100vh - 200px);
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .seller-profile {
+            text-align: center;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--gray-light);
+            margin-bottom: 1.5rem;
+        }
+
+        .seller-avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 auto 1rem;
+            position: relative;
+        }
+
+        .verification-badge {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--success);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            border: 2px solid white;
+        }
+
+        .seller-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .seller-status {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.9rem 1rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: rgba(255,107,53,0.1);
+            color: var(--primary);
+        }
+
+        .menu-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .menu-badge {
+            margin-left: auto;
+            background: var(--primary);
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 10px;
+            font-size: 0.75rem;
+        }
+
+        /* Dashboard Content */
+        .dashboard-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 2rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--gray-light);
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: background 0.2s;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,107,53,0.1);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card.secondary {
+            background: linear-gradient(135deg, var(--secondary) 0%, #003d6b 100%);
+        }
+
+        .stat-card.success {
+            background: linear-gradient(135deg, var(--success) 0%, #008f6a 100%);
+        }
+
+        .stat-card.warning {
+            background: linear-gradient(135deg, var(--accent) 0%, #d4a017 100%);
+            color: var(--dark);
+        }
+
+        .stat-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 3rem;
+            opacity: 0.2;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        /* Products Table */
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .products-table th,
+        .products-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .products-table th {
+            font-weight: 600;
+            color: var(--gray);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .product-cell {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .product-thumb {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .product-info-cell h4 {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .product-info-cell span {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .status-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-active { background: rgba(0,168,120,0.1); color: var(--success); }
+        .status-pending { background: rgba(247,184,1,0.1); color: var(--accent); }
+        .status-sold { background: rgba(108,117,125,0.1); color: var(--gray); }
+
+        .action-btns {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .action-btn.edit { background: rgba(0,78,137,0.1); color: var(--secondary); }
+        .action-btn.boost { background: rgba(247,184,1,0.1); color: var(--accent); }
+        .action-btn.delete { background: rgba(220,53,69,0.1); color: var(--danger); }
+
+        .action-btn:hover { transform: scale(1.1); }
+
+        /* Pricing Cards */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .pricing-card {
+            background: white;
+            border: 2px solid var(--gray-light);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .pricing-card.featured {
+            border-color: var(--primary);
+            transform: scale(1.05);
+            box-shadow: var(--shadow);
+        }
+
+        .pricing-card.featured::before {
+            content: 'POPULAR';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .pricing-card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .pricing-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .pricing-price {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .pricing-price span {
+            font-size: 1rem;
+            color: var(--gray);
+            font-weight: 400;
+        }
+
+        .pricing-features {
+            list-style: none;
+            margin: 1.5rem 0;
+            text-align: left;
+        }
+
+        .pricing-features li {
+            padding: 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .pricing-features i {
+            color: var(--success);
+        }
+
+        /* Application Form */
+        .application-form {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            margin-bottom: 2rem;
+        }
+
+        .file-upload {
+            border: 2px dashed var(--gray-light);
+            padding: 2rem;
+            text-align: center;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary);
+            background: rgba(255,107,53,0.05);
+        }
+
+        /* Payment Button */
+        .pesapal-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--success);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        .pesapal-btn:hover {
+            background: #008f6a;
+            transform: translateY(-2px);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            max-width: 700px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.25rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        /* Handbook */
+        .handbook-section {
+            margin-bottom: 2rem;
+        }
+
+        .handbook-section h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .handbook-section ul {
+            margin-left: 1.5rem;
+        }
+
+        .handbook-section li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--dark);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: var(--radius);
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 3000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.show { display: flex; }
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                position: static;
+            }
+            
+            .form-row, .form-row.three-col {
+                grid-template-columns: 1fr;
+            }
+            
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Hide/Show Sections */
+        .section { display: none; }
+        .section.active { display: block; }
+
+        /* Report Item */
+        .report-item {
+            background: #f8f9fa;
+            border-left: 4px solid var(--danger);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .report-item.resolved {
+            border-left-color: var(--success);
+            opacity: 0.7;
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .report-type {
+            font-weight: 600;
+            color: var(--danger);
+        }
+
+        .report-type.resolved {
+            color: var(--success);
+        }
+
+        .report-date {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        /* Status Messages */
+        .status-message {
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .status-message.pending {
+            background: rgba(247,184,1,0.1);
+            color: #856404;
+            border: 1px solid rgba(247,184,1,0.3);
+        }
+
+        .status-message.approved {
+            background: rgba(0,168,120,0.1);
+            color: var(--success);
+            border: 1px solid rgba(0,168,120,0.3);
+        }
+
+        /* Views Slider */
+        .views-slider-container {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: var(--radius);
+        }
+
+        .views-display {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .views-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .views-label {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: var(--gray-light);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .price-tag {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        /* Limit Warning */
+        .limit-warning {
+            background: rgba(220,53,69,0.1);
+            border: 2px solid var(--danger);
+            color: var(--danger);
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .success-box {
+            background: rgba(0,168,120,0.1);
+            border: 2px solid var(--success);
+            color: var(--success);
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <a href="#" class="logo" onclick="goToHome()">
+                <div class="logo-icon">
+                    <i class="fas fa-handshake"></i>
+                </div>
+                <span>SokoYetu Seller</span>
+            </a>
+            
+            <div class="header-actions" id="headerActions">
+                <a href="mailto:globalventures809@gmail.com" class="header-btn">
+                    <i class="fas fa-envelope"></i>
+                    <span>Contact Admin</span>
+                </a>
+                <a href="https://wa.me/254718397891" target="_blank" class="header-btn">
+                    <i class="fab fa-whatsapp"></i>
+                    <span>Support</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Auth Section (Login/Register) -->
+    <div class="main-container" id="authSection">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h1><i class="fas fa-store"></i> Seller Portal</h1>
+                <p>Join Kenya's fastest growing marketplace</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchTab('login')">Login</button>
+                <button class="auth-tab" onclick="switchTab('register')">Register</button>
+            </div>
+            
+            <div class="auth-body">
+                <!-- Login Form -->
+                <form id="loginForm" class="auth-form" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label">Email Address <span>*</span></label>
+                        <input type="email" class="form-input" id="loginEmail" required placeholder="your@email.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Password <span>*</span></label>
+                        <input type="password" class="form-input" id="loginPassword" required placeholder="••••••••">
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <label class="checkbox-group" style="margin: 0;">
+                            <input type="checkbox" id="rememberMe">
+                            <span>Remember me</span>
+                        </label>
+                        <a href="#" style="color: var(--primary); font-size: 0.9rem; font-weight: 600;">Forgot Password?</a>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Login to Dashboard
+                    </button>
+                </form>
+
+                <!-- Registration Form -->
+                <form id="registerForm" class="auth-form" style="display: none;" onsubmit="handleRegister(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">First Name <span>*</span></label>
+                            <input type="text" class="form-input" id="regFirstName" required placeholder="John">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Last Name <span>*</span></label>
+                            <input type="text" class="form-input" id="regLastName" required placeholder="Doe">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Email Address <span>*</span></label>
+                        <input type="email" class="form-input" id="regEmail" required placeholder="your@email.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Phone Number <span>*</span></label>
+                        <input type="tel" class="form-input" id="regPhone" required placeholder="0712345678">
+                    </div>
+                    
+                    <div class="form-row three-col">
+                        <div class="form-group">
+                            <label class="form-label">County <span>*</span></label>
+                            <select class="form-select" id="regCounty" required onchange="updateRegConstituencies()">
+                                <option value="">Select County</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Constituency <span>*</span></label>
+                            <select class="form-select" id="regConstituency" required onchange="updateRegWards()">
+                                <option value="">Select Constituency</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Ward <span>*</span></label>
+                            <select class="form-select" id="regWard" required>
+                                <option value="">Select Ward</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Specific Location/Street/Landmark <span>*</span></label>
+                        <input type="text" class="form-input" id="regLocation" required placeholder="e.g., Near Uthiru Market, House 123, Off Waiyaki Way">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Password <span>*</span></label>
+                        <input type="password" class="form-input" id="regPassword" required placeholder="Min 8 characters" minlength="8">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password <span>*</span></label>
+                        <input type="password" class="form-input" id="regConfirmPassword" required placeholder="Repeat password">
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="agreeTerms" required>
+                        <label for="agreeTerms">
+                            I agree to the <a href="#" onclick="showTerms()">Terms and Conditions</a> and 
+                            <a href="#" onclick="showPrivacy()">Privacy Policy</a> <span>*</span>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-user-plus"></i>
+                        Create Seller Account
+                    </button>
+                </form>
+            </div>
+            
+            <div class="auth-footer">
+                <p>Need help? Contact us at <a href="mailto:globalventures809@gmail.com">globalventures809@gmail.com</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div class="main-container section" id="dashboardSection">
+        <div class="dashboard">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="seller-profile">
+                    <div class="seller-avatar-large" id="dashAvatar">
+                        JD
+                        <div class="verification-badge" id="verifyBadge" style="display: none;">
+                            <i class="fas fa-check"></i>
+                        </div>
+                    </div>
+                    <div class="seller-name" id="dashName">John Doe</div>
+                    <div class="seller-status" id="dashStatus">Basic Seller</div>
+                </div>
+                
+                <nav class="sidebar-menu">
+                    <a href="#" class="menu-item active" onclick="showDashboardPage('overview')">
+                        <i class="fas fa-home"></i>
+                        <span>Overview</span>
+                    </a>
+                    <a href="#" class="menu-item" onclick="showDashboardPage('products')">
+                        <i class="fas fa-box"></i>
+                        <span>My Products</span>
+                        <span class="menu-badge" id="productCount">0</span>
+                    </a>
+                    <a href="#" class="menu-item" onclick="showDashboardPage('add-product')">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Add Product</span>
+                    </a>
+                    <a href="#" class="menu-item" onclick="showDashboardPage('verification')">
+                        <i class="fas fa-certificate"></i>
+                        <span>Get Verified</span>
+                    </a>
+                    <a href="#" class="menu-item" onclick="showDashboardPage('boost')">
+                        <i class="fas fa-rocket"></i>
+                        <span>Boost Sales</span>
+                    </a>
+                    <a href="#" class="menu-item" onclick="showDashboardPage('leads')">
+                        <i class="fas fa-address-book"></i>
+                        <span>Buyer Leads</span>
+                        <span class="menu-badge" id="leadCount">0</span>
+                    </a>
+                    <a href="#" class="menu-item" onclick="showDashboardPage('reports')">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Reports</span>
+                        <span class="menu-badge" id="reportCount" style="display: none;">0</span>
+                    </a>
+                    <a href="#" class="menu-item" onclick="showDashboardPage('handbook')">
+                        <i class="fas fa-book"></i>
+                        <span>Seller Handbook</span>
+                    </a>
+                    <a href="#" class="menu-item" onclick="showDashboardPage('settings')">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                    <a href="#" class="menu-item" onclick="logout()" style="color: var(--danger);">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </nav>
+            </aside>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content" id="dashboardContent">
+                
+                <!-- Overview Page -->
+                <div class="dashboard-page active" id="page-overview">
+                    <div class="page-header">
+                        <h2 class="page-title">Dashboard Overview</h2>
+                        <a href="../index.html" class="back-btn">
+                            <i class="fas fa-arrow-left"></i>
+                            Back to Marketplace
+                        </a>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <i class="fas fa-eye stat-icon"></i>
+                            <div class="stat-label">Total Views</div>
+                            <div class="stat-value" id="statViews">0</div>
+                        </div>
+                        <div class="stat-card secondary">
+                            <i class="fas fa-box stat-icon"></i>
+                            <div class="stat-label">Active Listings</div>
+                            <div class="stat-value" id="statProducts">0</div>
+                        </div>
+                        <div class="stat-card success">
+                            <i class="fas fa-check-circle stat-icon"></i>
+                            <div class="stat-label">Items Sold</div>
+                            <div class="stat-value" id="statSold">0</div>
+                        </div>
+                        <div class="stat-card warning">
+                            <i class="fas fa-phone stat-icon"></i>
+                            <div class="stat-label">Inquiries</div>
+                            <div class="stat-value" id="statLeads">0</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 2rem;">
+                        <h3 style="margin-bottom: 1rem;">Recent Activity</h3>
+                        <div id="recentActivity">
+                            <div class="empty-state">
+                                <i class="fas fa-chart-line"></i>
+                                <p>No recent activity. Start by adding your first product!</p>
+                                <button class="btn-primary" onclick="showDashboardPage('add-product')" style="width: auto; margin-top: 1rem;">
+                                    <i class="fas fa-plus"></i> Add Product
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Products Page -->
+                <div class="dashboard-page" id="page-products" style="display: none;">
+                    <div class="page-header">
+                        <h2 class="page-title">My Products</h2>
+                        <button class="btn-primary" onclick="showDashboardPage('add-product')" style="width: auto;">
+                            <i class="fas fa-plus"></i> Add New
+                        </button>
+                    </div>
+                    
+                    <div id="productsList">
+                        <div class="empty-state">
+                            <i class="fas fa-box-open"></i>
+                            <p>No products yet. Start selling today!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Product Page -->
+                <div class="dashboard-page" id="page-add-product" style="display: none;">
+                    <div class="page-header">
+                        <h2 class="page-title">Add New Product</h2>
+                        <a href="#" class="back-btn" onclick="showDashboardPage('products')">
+                            <i class="fas fa-arrow-left"></i> Back to Products
+                        </a>
+                    </div>
+                    
+                    <div id="productLimitCheck">
+                        <!-- Dynamic content based on product count -->
+                    </div>
+                    
+                    <form id="addProductForm" onsubmit="handleAddProduct(event)" style="display: none;">
+                        <div class="form-group">
+                            <label class="form-label">Product Title <span>*</span></label>
+                            <input type="text" class="form-input" id="prodTitle" required placeholder="e.g., iPhone 14 Pro Max 256GB">
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Category <span>*</span></label>
+                                <select class="form-select" id="prodCategory" required onchange="toggleJobFields()">
+                                    <option value="">Select Category</option>
+                                    <option value="electronics">Electronics</option>
+                                    <option value="phones">Phones</option>
+                                    <option value="vehicles">Vehicles</option>
+                                    <option value="furniture">Furniture</option>
+                                    <option value="fashion">Fashion</option>
+                                    <option value="home">Home & Garden</option>
+                                    <option value="sports">Sports</option>
+                                    <option value="property">Property</option>
+                                    <option value="jobs">Jobs & Services</option>
+                                    <option value="agriculture">Agriculture</option>
+                                    <option value="construction">Construction</option>
+                                    <option value="health">Health & Beauty</option>
+                                    <option value="education">Education</option>
+                                    <option value="pets">Pets & Animals</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Condition <span>*</span></label>
+                                <select class="form-select" id="prodCondition" required>
+                                    <option value="new">Brand New</option>
+                                    <option value="like-new">Like New</option>
+                                    <option value="used">Used</option>
+                                    <option value="refurbished">Refurbished</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Job-specific fields -->
+                        <div id="jobFields" style="display: none;">
+                            <div class="form-group">
+                                <label class="form-label">Job Type</label>
+                                <select class="form-select" id="jobType">
+                                    <option value="full-time">Full Time</option>
+                                    <option value="part-time">Part Time</option>
+                                    <option value="contract">Contract</option>
+                                    <option value="freelance">Freelance</option>
+                                    <option value="internship">Internship</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Salary/Rate (KSh)</label>
+                                <input type="text" class="form-input" id="jobSalary" placeholder="e.g., 25000 per month or Negotiable">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Price (KSh) <span>*</span></label>
+                                <input type="number" class="form-input" id="prodPrice" required placeholder="e.g., 25000">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Original Price (Optional)</label>
+                                <input type="number" class="form-input" id="prodOriginalPrice" placeholder="For showing discount">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Description <span>*</span></label>
+                            <textarea class="form-textarea" id="prodDescription" rows="4" required placeholder="Describe your product in detail..."></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Product Images (Max 2 images) <span>*</span></label>
+                            <div class="file-upload" onclick="document.getElementById('prodImages').click()">
+                                <i class="fas fa-cloud-upload-alt" style="font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem;"></i>
+                                <p>Click to upload images</p>
+                                <small style="color: var(--gray);">Maximum 2 images allowed</small>
+                            </div>
+                            <input type="file" class="form-input" id="prodImages" multiple accept="image/*" style="display: none;" onchange="handleImageSelect(this)" max="2">
+                            <div id="selectedImages" style="margin-top: 1rem; display: flex; gap: 1rem;"></div>
+                        </div>
+                        
+                        <div class="form-row three-col">
+                            <div class="form-group">
+                                <label class="form-label">County <span>*</span></label>
+                                <select class="form-select" id="prodCounty" required onchange="updateProdConstituencies()">
+                                    <option value="">Select County</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Constituency <span>*</span></label>
+                                <select class="form-select" id="prodConstituency" required onchange="updateProdWards()">
+                                    <option value="">Select Constituency</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Ward <span>*</span></label>
+                                <select class="form-select" id="prodWard" required>
+                                    <option value="">Select Ward</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Specific Location/Landmark <span>*</span></label>
+                            <input type="text" class="form-input" id="prodSpecificLocation" required placeholder="e.g., Near Total Petrol Station, 1st Floor">
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="prodNegotiable">
+                            <label for="prodNegotiable">Price is negotiable</label>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-upload"></i> Post Product
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Verification Page -->
+                <div class="dashboard-page" id="page-verification" style="display: none;">
+                    <div class="page-header">
+                        <h2 class="page-title">Get Verified Badge</h2>
+                    </div>
+                    
+                    <div id="verificationStatus">
+                        <!-- Dynamic status message -->
+                    </div>
+                    
+                    <div style="background: rgba(0,168,120,0.1); padding: 1.5rem; border-radius: var(--radius); margin-bottom: 2rem;">
+                        <h3 style="color: var(--success); margin-bottom: 0.5rem;">
+                            <i class="fas fa-check-circle"></i> Why Get Verified?
+                        </h3>
+                        <ul style="margin-left: 1.5rem; color: var(--dark);">
+                            <li>Green checkmark badge on all your listings</li>
+                            <li>Higher ranking in search results</li>
+                            <li>Increased buyer trust and 3x more inquiries</li>
+                            <li>Priority customer support</li>
+                            <li>Ability to post up to 10 products (vs 2 for basic)</li>
+                            <li>Access to analytics dashboard</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="application-form" id="verificationForm">
+                        <h3 style="margin-bottom: 1.5rem;">Apply for Verification</h3>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Why do you want to be verified? <span>*</span></label>
+                            <textarea class="form-textarea" id="verifyReason" rows="3" required placeholder="Explain why you should be verified..."></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Business Type <span>*</span></label>
+                            <select class="form-select" id="businessType" required>
+                                <option value="">Select Business Type</option>
+                                <option value="individual">Individual Seller</option>
+                                <option value="registered">Registered Business</option>
+                                <option value="company">Limited Company</option>
+                                <option value="dealer">Authorized Dealer</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Business Registration Number (if applicable)</label>
+                            <input type="text" class="form-input" id="businessReg" placeholder="e.g., BN/2024/123456">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">ID/Passport Number <span>*</span></label>
+                            <input type="text" class="form-input" id="idNumber" required placeholder="Your national ID or passport number">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Upload ID Document (Front) <span>*</span></label>
+                            <div class="file-upload" onclick="document.getElementById('idFront').click()">
+                                <i class="fas fa-id-card"></i>
+                                <p>Click to upload ID front</p>
+                            </div>
+                            <input type="file" id="idFront" accept="image/*" style="display: none;" onchange="handleFileSelect(this, 'idFrontName')">
+                            <div id="idFrontName" style="margin-top: 0.5rem; color: var(--success);"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Upload ID Document (Back) <span>*</span></label>
+                            <div class="file-upload" onclick="document.getElementById('idBack').click()">
+                                <i class="fas fa-id-card"></i>
+                                <p>Click to upload ID back</p>
+                            </div>
+                            <input type="file" id="idBack" accept="image/*" style="display: none;" onchange="handleFileSelect(this, 'idBackName')">
+                            <div id="idBackName" style="margin-top: 0.5rem; color: var(--success);"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Business Certificate (if registered business)</label>
+                            <div class="file-upload" onclick="document.getElementById('businessCert').click()">
+                                <i class="fas fa-certificate"></i>
+                                <p>Click to upload certificate</p>
+                            </div>
+                            <input type="file" id="businessCert" accept="image/*,.pdf" style="display: none;" onchange="handleFileSelect(this, 'certName')">
+                            <div id="certName" style="margin-top: 0.5rem; color: var(--success);"></div>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="verifyAccuracy" required>
+                            <label for="verifyAccuracy">I confirm all information provided is accurate and truthful <span>*</span></label>
+                        </div>
+                        
+                        <button type="button" class="btn-primary" onclick="submitVerification()">
+                            <i class="fas fa-paper-plane"></i> Submit Application
+                        </button>
+                    </div>
+                    
+                    <div id="paymentSection" style="display: none; margin-top: 2rem;">
+                        <div class="success-box">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <strong>Application Submitted!</strong>
+                                <p>Your verification application has been received. Please complete payment to proceed with review.</p>
+                            </div>
+                        </div>
+                        
+                        <h3 style="margin: 1.5rem 0;">Select Verification Package</h3>
+                        
+                        <div class="pricing-grid">
+                            <div class="pricing-card">
+                                <div class="pricing-name">Starter</div>
+                                <div class="pricing-price">KSh 500</div>
+                                <div style="color: var(--gray); margin-bottom: 1rem;">per month</div>
+                                <ul class="pricing-features">
+                                    <li><i class="fas fa-check"></i> Verified Badge</li>
+                                    <li><i class="fas fa-check"></i> Basic Analytics</li>
+                                    <li><i class="fas fa-check"></i> Email Support</li>
+                                    <li><i class="fas fa-check"></i> Up to 5 Products</li>
+                                    <li><i class="fas fa-check"></i> 24hr Review Time</li>
+                                </ul>
+                                <button class="pesapal-btn" onclick="makePayment(500, 'starter')">
+                                    <i class="fas fa-lock"></i> Pay KSh 500
+                                </button>
+                            </div>
+                            
+                            <div class="pricing-card featured">
+                                <div class="pricing-name">Business</div>
+                                <div class="pricing-price">KSh 1,500</div>
+                                <div style="color: var(--gray); margin-bottom: 1rem;">per month</div>
+                                <ul class="pricing-features">
+                                    <li><i class="fas fa-check"></i> Everything in Starter</li>
+                                    <li><i class="fas fa-check"></i> Priority Listing</li>
+                                    <li><i class="fas fa-check"></i> Phone Support</li>
+                                    <li><i class="fas fa-check"></i> Up to 10 Products</li>
+                                    <li><i class="fas fa-check"></i> Custom Store Page</li>
+                                    <li><i class="fas fa-check"></i> 12hr Review Time</li>
+                                </ul>
+                                <button class="pesapal-btn" onclick="makePayment(1500, 'business')">
+                                    <i class="fas fa-lock"></i> Pay KSh 1,500
+                                </button>
+                            </div>
+                            
+                            <div class="pricing-card">
+                                <div class="pricing-name">Enterprise</div>
+                                <div class="pricing-price">KSh 5,000</div>
+                                <div style="color: var(--gray); margin-bottom: 1rem;">per month</div>
+                                <ul class="pricing-features">
+                                    <li><i class="fas fa-check"></i> Everything in Business</li>
+                                    <li><i class="fas fa-check"></i> Featured Seller Status</li>
+                                    <li><i class="fas fa-check"></i> Dedicated Account Manager</li>
+                                    <li><i class="fas fa-check"></i> Unlimited Products</li>
+                                    <li><i class="fas fa-check"></i> API Access</li>
+                                    <li><i class="fas fa-check"></i> Instant Verification</li>
+                                </ul>
+                                <button class="pesapal-btn" onclick="makePayment(5000, 'enterprise')">
+                                    <i class="fas fa-lock"></i> Pay KSh 5,000
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 2rem; padding: 1.5rem; background: #f8f9fa; border-radius: var(--radius);">
+                            <h4><i class="fas fa-info-circle"></i> Payment Instructions</h4>
+                            <ol style="margin-left: 1.5rem; margin-top: 0.5rem; color: var(--gray);">
+                                <li>Click "Pay" button above to open Pesapal payment page</li>
+                                <li>Complete payment using M-Pesa, Card, or Bank transfer</li>
+                                <li>Copy the payment confirmation code</li>
+                                <li>Paste confirmation code below and submit</li>
+                                <li>Verification review starts within 24 hours</li>
+                            </ol>
+                            
+                            <div class="form-group" style="margin-top: 1.5rem;">
+                                <label class="form-label">Payment Confirmation Code <span>*</span></label>
+                                <input type="text" class="form-input" id="paymentCode" placeholder="e.g., PES123456789">
+                            </div>
+                            
+                            <button class="btn-success" onclick="submitPaymentConfirmation()" style="width: 100%; margin-top: 1rem;">
+                                <i class="fas fa-check"></i> Submit Payment Confirmation
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="pendingReview" style="display: none; margin-top: 2rem;">
+                        <div class="status-message pending">
+                            <i class="fas fa-clock fa-2x"></i>
+                            <div>
+                                <strong>Under Review</strong>
+                                <p>Your verification application is being reviewed. This usually takes 24-48 hours. We'll notify you via email once complete.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Boost Sales Page -->
+                <div class="dashboard-page" id="page-boost" style="display: none;">
+                    <div class="page-header">
+                        <h2 class="page-title">Boost Your Sales</h2>
+                    </div>
+                    
+                    <div style="background: rgba(247,184,1,0.1); padding: 1.5rem; border-radius: var(--radius); margin-bottom: 2rem;">
+                        <h3 style="color: var(--accent); margin-bottom: 0.5rem;">
+                            <i class="fas fa-rocket"></i> Why Boost?
+                        </h3>
+                        <ul style="margin-left: 1.5rem; color: var(--dark);">
+                            <li>Appear at the top of search results</li>
+                            <li>Featured on homepage carousel</li>
+                            <li>Highlighted with "Sponsored" badge</li>
+                            <li>5x more views and inquiries</li>
+                            <li>Sell up to 3x faster</li>
+                        </ul>
+                    </div>
+                    
+                    <h3 style="margin-bottom: 1rem;">Select Your Target Views</h3>
+                    
+                    <div class="views-slider-container">
+                        <div class="views-display">
+                            <div class="views-number" id="targetViews">1,000</div>
+                            <div class="views-label">Target Views</div>
+                        </div>
+                        
+                        <input type="range" min="500" max="50000" value="1000" step="500" class="slider" id="viewsSlider" oninput="updateBoostPrice(this.value)">
+                        
+                        <div style="display: flex; justify-content: space-between; margin-top: 0.5rem; color: var(--gray); font-size: 0.9rem;">
+                            <span>500 views</span>
+                            <span>50,000 views</span>
+                        </div>
+                        
+                        <div class="price-tag">
+                            Price: KSh <span id="boostPrice">100</span>
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 1rem; color: var(--gray); font-size: 0.9rem;">
+                            Duration: <span id="boostDuration">2 days</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Select Product to Boost</label>
+                        <select class="form-select" id="boostProduct">
+                            <option value="">Choose a product...</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn-primary" onclick="processBoost()">
+                        <i class="fas fa-rocket"></i> Boost Now
+                    </button>
+                    
+                    <div id="boostPaymentSection" style="display: none; margin-top: 2rem;">
+                        <div class="success-box">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <strong>Boost Configured!</strong>
+                                <p>Complete payment to activate your boost.</p>
+                            </div>
+                        </div>
+                        
+                        <a href="https://store.pesapal.com/base44bingwasokonidata" target="_blank" class="pesapal-btn" style="width: 100%; justify-content: center;">
+                            <i class="fas fa-lock"></i> Pay with Pesapal
+                        </a>
+                        
+                        <div class="form-group" style="margin-top: 1.5rem;">
+                            <label class="form-label">Payment Confirmation Code</label>
+                            <input type="text" class="form-input" id="boostPaymentCode" placeholder="Enter confirmation code">
+                        </div>
+                        
+                        <button class="btn-success" onclick="submitBoostPayment()" style="width: 100%;">
+                            <i class="fas fa-check"></i> Confirm Payment & Activate Boost
+                        </button>
+                    </div>
+                    
+                    <div style="margin-top: 3rem; padding-top: 2rem; border-top: 2px solid var(--gray-light);">
+                        <h4>Pricing Reference</h4>
+                        <table style="width: 100%; margin-top: 1rem; border-collapse: collapse;">
+                            <tr style="background: #f8f9fa;">
+                                <th style="padding: 0.75rem; text-align: left;">Views</th>
+                                <th style="padding: 0.75rem; text-align: left;">Duration</th>
+                                <th style="padding: 0.75rem; text-align: left;">Price (KSh)</th>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.75rem; border-bottom: 1px solid var(--gray-light);">500 - 1,000</td>
+                                <td style="padding: 0.75rem; border-bottom: 1px solid var(--gray-light);">2 days</td>
+                                <td style="padding: 0.75rem; border-bottom: 1px solid var(--gray-light);">100</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.75rem; border-bottom: 1px solid var(--gray-light);">1,500 - 3,000</td>
+                                <td style="padding: 0.75rem; border-bottom: 1px solid var(--gray-light);">5 days</td>
+                                <td style="padding: 0.75rem; border-bottom: 1px solid var(--gray-light);">300</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.75rem; border-bottom: 1px solid var(--gray-light);">5,000 - 10,000</td>
+                                <td style="padding: 0.75rem; border-bottom: 1px solid var(--gray-light);">7 days</td>
+                                <td style="padding: 0.75rem; border-bottom: 1px solid var(--gray-light);">800</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.75rem; border-bottom: 1px solid var(--gray-light);">15,000 - 25,000</td>
+                                <td style="padding: 0.75rem; border-bottom: 1px solid var(--gray-light);">14 days</td>
+                                <td style="padding: 0.75rem; border-bottom: 1px solid var(--gray-light);">2,000</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 0.75rem;">30,000 - 50,000</td>
+                                <td style="padding: 0.75rem;">30 days</td>
+                                <td style="padding: 0.75rem;">5,000</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Buyer Leads Page -->
+                <div class="dashboard-page" id="page-leads" style="display: none;">
+                    <div class="page-header">
+                        <h2 class="page-title">Buyer Leads</h2>
+                        <button class="btn-primary" onclick="showLeadForm()" style="width: auto;">
+                            <i class="fas fa-plus"></i> Add Lead Manually
+                        </button>
+                    </div>
+                    
+                    <p style="color: var(--gray); margin-bottom: 1rem;">
+                        Collect buyer information when they contact you. All fields are optional except name.
+                    </p>
+                    
+                    <div id="leadsList">
+                        <div class="empty-state">
+                            <i class="fas fa-address-book"></i>
+                            <p>No leads yet. Buyers who contact you will appear here.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports Page -->
+                <div class="dashboard-page" id="page-reports" style="display: none;">
+                    <div class="page-header">
+                        <h2 class="page-title">Reports & Warnings</h2>
+                    </div>
+                    
+                    <div style="background: rgba(220,53,69,0.1); padding: 1rem; border-radius: var(--radius); margin-bottom: 2rem; color: var(--danger);">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Important:</strong> Multiple valid reports may result in temporary suspension or permanent ban.
+                    </div>
+                    
+                    <div id="reportsList">
+                        <div class="empty-state">
+                            <i class="fas fa-shield-alt"></i>
+                            <p>No reports against you. Keep up the good work!</p>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 2rem; padding: 1.5rem; background: #f8f9fa; border-radius: var(--radius);">
+                        <h4><i class="fas fa-gavel"></i> Account Status</h4>
+                        <div style="margin-top: 1rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span>Account Health:</span>
+                                <span style="color: var(--success); font-weight: 600;">Excellent (100%)</span>
+                            </div>
+                            <div style="width: 100%; height: 8px; background: var(--gray-light); border-radius: 4px; overflow: hidden;">
+                                <div style="width: 100%; height: 100%; background: var(--success);"></div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 1rem; font-size: 0.9rem; color: var(--gray);">
+                            <p>Warnings: 0 | Suspensions: 0 | Bans: 0</p>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 2rem;">
+                        <h4>Request Review</h4>
+                        <p style="color: var(--gray); margin-bottom: 1rem;">If you believe a report was made in error, you can request a review.</p>
+                        <button class="btn-secondary" onclick="requestReview()">
+                            <i class="fas fa-redo"></i> Request Account Review
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Seller Handbook Page -->
+                <div class="dashboard-page" id="page-handbook" style="display: none;">
+                    <div class="page-header">
+                        <h2 class="page-title">Seller Handbook</h2>
+                    </div>
+                    
+                    <div class="handbook-section">
+                        <h3><i class="fas fa-camera"></i> Taking Great Photos</h3>
+                        <ul>
+                            <li>Use natural lighting whenever possible</li>
+                            <li>Take photos from multiple angles</li>
+                            <li>Show any defects or wear honestly</li>
+                            <li>Use a clean, uncluttered background</li>
+                            <li>Include a photo of any included accessories</li>
+                            <li>Maximum 2 images per product - choose your best shots</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="handbook-section">
+                        <h3><i class="fas fa-pen"></i> Writing Descriptions</h3>
+                        <ul>
+                            <li>Be honest about condition and history</li>
+                            <li>Include all specifications (size, color, model)</li>
+                            <li>Mention why you're selling</li>
+                            <li>List what's included in the sale</li>
+                            <li>Use bullet points for readability</li>
+                            <li>Include specific location/landmark for easy pickup</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="handbook-section">
+                        <h3><i class="fas fa-handshake"></i> Safe Selling</h3>
+                        <ul>
+                            <li>Meet in public places during daylight</li>
+                            <li>Bring a friend if possible</li>
+                            <li>Accept cash or M-Pesa only after buyer inspects item</li>
+                            <li>Never ship items before receiving payment</li>
+                            <li>Trust your instincts - if something feels wrong, walk away</li>
+                            <li>Verify buyer identity when possible</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="handbook-section">
+                        <h3><i class="fas fa-tags"></i> Pricing Strategy</h3>
+                        <ul>
+                            <li>Research similar items on the platform</li>
+                            <li>Price slightly higher to allow for negotiation</li>
+                            <li>Consider original price, age, and condition</li>
+                            <li>Be willing to compromise for quick sales</li>
+                            <li>Update price if no interest after a week</li>
+                            <li>Use "negotiable" tag to attract more buyers</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="handbook-section">
+                        <h3><i class="fas fa-star"></i> Building Your Reputation</h3>
+                        <ul>
+                            <li>Respond to inquiries quickly (within 2 hours)</li>
+                            <li>Be polite and professional in all communications</li>
+                            <li>Follow through on your commitments</li>
+                            <li>Ask satisfied buyers to leave reviews</li>
+                            <li>Resolve disputes calmly and fairly</li>
+                            <li>Get verified to build instant trust</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="handbook-section">
+                        <h3><i class="fas fa-ban"></i> Prohibited Items</h3>
+                        <ul>
+                            <li>Illegal goods or substances</li>
+                            <li>Weapons and ammunition</li>
+                            <li>Counterfeit products</li>
+                            <li>Stolen property</li>
+                            <li>Adult content or services</li>
+                            <li>Animals (without proper permits)</li>
+                            <li>Medical prescription drugs</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Settings Page -->
+                <div class="dashboard-page" id="page-settings" style="display: none;">
+                    <div class="page-header">
+                        <h2 class="page-title">Account Settings</h2>
+                    </div>
+                    
+                    <form onsubmit="handleUpdateProfile(event)">
+                        <h3 style="margin-bottom: 1rem;">Profile Information</h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">First Name</label>
+                                <input type="text" class="form-input" id="setFirstName" value="John">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Last Name</label>
+                                <input type="text" class="form-input" id="setLastName" value="Doe">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-input" id="setEmail" value="john@example.com">
+                        </div>
+                        
+                        <div class="form-group">
+                            label class="form-label">Phone</label>
+                            <input type="tel" class="form-input" id="setPhone" value="0712345678">
+                        </div>
+                        
+                        <div class="form-row three-col">
+                            <div class="form-group">
+                                <label class="form-label">County</label>
+                                <select class="form-select" id="setCounty" onchange="updateSettingsConstituencies()">
+                                    <option value="">Select County</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Constituency</label>
+                                <select class="form-select" id="setConstituency" onchange="updateSettingsWards()">
+                                    <option value="">Select Constituency</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Ward</label>
+                                <select class="form-select" id="setWard">
+                                    <option value="">Select Ward</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Specific Location</label>
+                            <input type="text" class="form-input" id="setLocation" placeholder="Your specific location">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Business Name (Optional)</label>
+                            <input type="text" class="form-input" id="setBusiness" placeholder="Your business name">
+                        </div>
+                        
+                        <h3 style="margin: 2rem 0 1rem;">Change Password</h3>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Current Password</label>
+                            <input type="password" class="form-input" id="setCurrentPass">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">New Password</label>
+                            <input type="password" class="form-input" id="setNewPass">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Confirm New Password</label>
+                            <input type="password" class="form-input" id="setConfirmPass">
+                        </div>
+                        
+                        <h3 style="margin: 2rem 0 1rem;">Notifications</h3>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="notifEmail" checked>
+                            <label for="notifEmail">Email notifications for new inquiries</label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="notifSms" checked>
+                            <label for="notifSms">SMS notifications for urgent messages</label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="notifMarketing">
+                            <label for="notifMarketing">Marketing and promotional emails</label>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </form>
+                    
+                    <div style="margin-top: 3rem; padding-top: 2rem; border-top: 2px solid var(--gray-light);">
+                        <h3 style="color: var(--danger); margin-bottom: 1rem;">Danger Zone</h3>
+                        <button class="btn-secondary" onclick="deleteAccount()" style="border-color: var(--danger); color: var(--danger);">
+                            <i class="fas fa-trash"></i> Delete Account Permanently
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Lead Modal -->
+    <div class="modal" id="leadModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Buyer Lead</h2>
+                <button class="modal-close" onclick="closeLeadModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="handleAddLead(event)">
+                    <div class="form-group">
+                        <label class="form-label">Buyer Name <span>*</span></label>
+                        <input type="text" class="form-input" id="leadName" required placeholder="e.g., John Smith">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email (Optional)</label>
+                        <input type="email" class="form-input" id="leadEmail" placeholder="buyer@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number (Optional)</label>
+                        <input type="tel" class="form-input" id="leadPhone" placeholder="0712345678">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Product Interested In</label>
+                        <input type="text" class="form-input" id="leadProduct" placeholder="e.g., iPhone 14">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-textarea" id="leadNotes" rows="3" placeholder="Any additional information..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">Save Lead</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Product Modal -->
+    <div class="modal" id="editProductModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Product</h2>
+                <button class="modal-close" onclick="closeEditModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="handleEditProduct(event)">
+                    <input type="hidden" id="editProductId">
+                    <div class="form-group">
+                        <label class="form-label">Product Title</label>
+                        <input type="text" class="form-input" id="editTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Price (KSh)</label>
+                        <input type="number" class="form-input" id="editPrice" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-textarea" id="editDescription" rows="4" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="editStatus">
+                            <option value="active">Active</option>
+                            <option value="sold">Sold</option>
+                            <option value="reserved">Reserved</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary">Update Product</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Notification</span>
+    </div>
+
+    <script>
+        // COMPLETE KENYAN LOCATION DATA - ALL 47 COUNTIES
+        const locationData = {
+            "Baringo": {
+                "Baringo Central": ["Kabarnet", "Sacho", "Tenges", "Ewalel Chapchap"],
+                "Baringo North": ["Barwessa", "Kabartonjo", "Saimo/Kipsaraman", "Saimo/Soi"],
+                "Baringo South": ["Marigat", "Ilchamus", "Mochongoi", "Mukutani"],
+                "Eldama Ravine": ["Eldama Ravine", "Lembus", "Lembus Kwen", "Mumberes/Maji Mazuri", "Ravine"],
+                "Tiaty": ["Churo/Amaya", "Kolowa", "Kositei", "Tirioko", "Silale"]
+            },
+            "Bomet": {
+                "Bomet Central": ["Silibwet", "Singorwet", "Ndaraweta", "Sogoo", "Chesoen"],
+                "Bomet East": ["Kipreres", "Longisa", "Kembu", "Merigi", "Mogogosiek"],
+                "Chepalungu": ["Sigor", "Chebunyo", "Mogondo", "Nyongores", "Satiet"],
+                "Konoin": ["Kimulot", "Mogogosiek", "Boito", "Embomos", "Chepchabas"],
+                "Sotik": ["Ndanai/Abosi", "Kipsonoi", "Ainamoi", "Kapletundo", "Chemagel"]
+            },
+            "Bungoma": {
+                "Bumula": ["Bumula", "Khasoko", "Kabula", "Kimaeti", "South Bukusu"],
+                "Kanduyi": ["Bukembe East", "Bukembe West", "Township", "Musikoma", "East Sang'alo", "West Sang'alo"],
+                "Kimilili": ["Kimilili", "Maeni", "Kibingei", "Tongaren", "Ndalu"],
+                "Sirisia": ["Namwela", "Malakisi/South Kulisiru", "Lwandanyi"],
+                "Tongaren": ["Tongaren", "Soysambu/Mitua", "Ndalu/Tabani", "Milima", "Naitiri/Kabuyefwe"],
+                "Webuye East": ["Mihuu", "Ndivisi", "Maraka"],
+                "Webuye West": ["Bokoli", "Matulo", "Misikhu", "Sitikho", "Brooke"]
+            },
+            "Busia": {
+                "Budalangi": ["Bunyala Central", "Bunyala North", "Bunyala West", "Bunyala South"],
+                "Butula": ["Butula", "Kingandole", "Marachi West", "Marachi Central", "Marachi East"],
+                "Funyula": ["Funyula", "Namboboto", "Nangina", "Ageng'a Nanguba"],
+                "Matayos": ["Matayos South", "Matayos North", "Bukhayo West", "Bukhayo East"],
+                "Nambale": ["Nambale", "Bukhayo Central", "Bukhayo North/Walatsi"],
+                "Teso North": ["Malaba Central", "Malaba North", "Ang'urai South", "Ang'urai North", "Ang'urai East"],
+                "Teso South": ["Chakol South", "Chakol North", "Amukura West", "Amukura East", "Amukura Central"]
+            },
+            "Elgeyo-Marakwet": {
+                "Keiyo North": ["Kamariny", "Emsoo", "Tambach", "Kaptarakwa", "Chepkorio"],
+                "Keiyo South": ["Kabiemit", "Kaptel", "Chepkorio", "Soy North", "Soy South", "Metkei"],
+                "Marakwet East": ["Kapyego", "Sambirir", "Endo", "Embobut"],
+                "Marakwet West": ["Lelan", "Sengwer", "Cherang'any/Chebororwa", "Moiben/Kuserwo", "Kapsowar"]
+            },
+            "Embu": {
+                "Manyatta": ["Ruguru/Ngandori", "Kithimu", "Nginda", "Mbeti North", "Kirimari"],
+                "Mbeere North": ["Siakago", "Muminji", "Nthawa", "Ishindi"],
+                "Mbeere South": ["Mavuria", "Mwea", "Kiambere", "Makima"],
+                "Runyenjes": ["Runyenjes", "Kyeni North", "Kyeni South", "Gaturi South", "Gaturi North"]
+            },
+            "Garissa": {
+                "Balambala": ["Balambala", "Danyere", "Jara Jara", "Saka", "Sankuri"],
+                "Dadaab": ["Dadaab", "Labasigale", "Damajale", "Liboi", "Abakaile"],
+                "Fafi": ["Bura", "Dekaharia", "Jarajila", "Fafi", "Nanighi"],
+                "Garissa Township": ["Waberi", "Galbet", "Township", "Iftin"],
+                "Ijara": ["Masalani", "Sangailu", "Ijara", "Kotile"],
+                "Lagdera": ["Modogashe", "Beno", "Goreale", "Maalimin", "Sabena"]
+            },
+            "Homa Bay": {
+                "Homa Bay Town": ["Homa Bay Central", "Homa Bay Arujo", "Homa Bay West", "Homa Bay East"],
+                "Kabondo Kasipul": ["Kabondo East", "Kabondo West", "Kojwach", "Kokwanyo"],
+                "Karachuonyo": ["West Karachuonyo", "North Karachuonyo", "Central", "Kanyaluo", "Kibiri"],
+                "Kasipul": ["West Kasipul", "South Kasipul", "Central Kasipul", "East Kamagak"],
+                "Mbita": ["Mbita", "Rusinga", "Kasgunga", "Gembe", "Lambwe"],
+                "Ndhiwa": ["Kwabwai", "Kanyadoto", "Kanyikela", "North Kabuoch", "Magunga"],
+                "Rangwe": ["East Gem", "Kagan", "Kochia", "West Gem"],
+                "Suba": ["Gwassi South", "Gwassi North", "Kaksingri Central", "Ruma Kaksingri"]
+            },
+            "Isiolo": {
+                "Garbatulla": ["Garbatulla", "Kinna", "Sericho"],
+                "Isiolo North": ["Wabera", "Bulla Pesa", "Chari", "Burat", "Oldonyiro"],
+                "Isiolo South": ["Ngare Mara", "Ngaremara", "Oldonyiro", "Garbatulla"]
+            },
+            "Kajiado": {
+                "Kajiado Central": ["Ildamat", "Oloosirkon", "Olooloitikosh", "Nkenye", "Purko"],
+                "Kajiado East": ["Imaroro", "Kajiado East", "Kenya", "Mashuru", "Dalalekutuk"],
+                "Kajiado North": ["Ongata Rongai", "Nkaimurunya", "Oloolua", "Ngong", "Matasia"],
+                "Kajiado South": ["Iloodokilani", "Magadi", "Namanga", "Rombo", "Kimana"],
+                "Kajiado West": ["Keekonyokie", "Ildamat", "Mosiro", "Ewuaso Oonkidong'i"]
+            },
+            "Kakamega": {
+                "Butere": ["Butere", "Marama West", "Marama Central", "Marenyo", "Shianda"],
+                "Khwisero": ["Kisa North", "Kisa East", "Kisa West", "Kisa Central"],
+                "Likuyani": ["Likuyani", "Sango", "Kongoni", "Nzoia", "Sinoko"],
+                "Lugari": ["Lugari", "Lumakanda", "Chekalini", "Chevaywa", "Lwandeti"],
+                "Malava": ["Malava", "Mahiakalo", "Shirugu", "Mukuyu", "Butali"],
+                "Matungu": ["Matungu", "Koyonzo", "Mayoni", "Namamali", "Kholera"],
+                "Mumias East": ["Lubinu", "Malaha", "Isongo", "Makunga"],
+                "Mumias West": ["Mumias Central", "Mumias North", "Etenje", "Musanda"],
+                "Navakholo": ["Bunyala West", "Bunyala East", "Navakholo", "Ingostse", "Esumeyia"],
+                "Shinyalu": ["Isukha North", "Isukha Central", "Isukha South", "Isukha East", "Isukha West"],
+                "Lurambi": ["Butsotso East", "Butsotso South", "Butsotso Central", "Mahiakalo", "Shirere"]
+            },
+            "Kericho": {
+                "Ainamoi": ["Kapsoit", "Ainamoi", "Kipchebor", "Kipchimchim", "Kapsaos"],
+                "Belgut": ["Waldai", "Kabianga", "Cheptororiet", "Chaik", "Kapsuser"],
+                "Bureti": ["Kiptagich", "Cheboin", "Chemosot", "Litein", "Cheborge"],
+                "Kipkelion East": ["Londiani", "Kedowa", "Chepseon", "Tendeno/Sorget"],
+                "Kipkelion West": ["Kunyak", "Kamasian", "Kipkelion", "Chilchila"],
+                "Sigowet-Soin": ["Sigowet", "Kaplelartet", "Soin", "Soliat"]
+            },
+            "Kiambu": {
+                "Gatundu North": ["Gituamba", "Githobokoni", "Chania", "Mang'u"],
+                "Gatundu South": ["Kiamwangi", "Kiganjo", "Ndarugu", "Ngenda"],
+                "Githunguri": ["Githunguri", "Githiga", "Ikinu", "Ngewa", "Komothai"],
+                "Juja": ["Juja", "Witeithie", "Kalimoni", "Theta", "Murera"],
+                "Kabete": ["Gitaru", "Muguga", "Nyathuna", "Kabete", "Uthiru"],
+                "Kiambaa": ["Cianda", "Karuri", "Ndenderu", "Muchatha", "Kihara"],
+                "Kiambu": ["Ting'ang'a", "Ndumberi", "Riabai", "Township", "Kiambu"],
+                "Kikuyu": ["Karai", "Nachu", "Sigona", "Kikuyu", "Kinoo"],
+                "Limuru": ["Bibirioni", "Limuru Central", "Ndeiya", "Limuru East", "Ngecha Tigoni"],
+                "Ruiru": ["Gitothua", "Biashara", "Gatongora", "Kahawa Sukari", "Kahawa Wendani", "Kiuu", "Mwiki", "Mwihoko"],
+                "Thika": ["Township", "Kamenu", "Ngoliba", "Gatuanyaga", "Witeithie"],
+                "Lari": ["Lari/Kirenga", "Kijabe", "Nyanduma", "Kamburu", "Lari"]
+            },
+            "Kilifi": {
+                "Chonyi": ["Chasimba", "Mwarakaya", "Chonyi", "Mtsara Tsara"],
+                "Ganze": ["Ganze", "Bamba", "Jaribuni", "Sokoke"],
+                "Kaloleni": ["Mariakani", "Kayafungo", "Kaloleni", "Mwanamwinga"],
+                "Kauma": ["Kauma", "Mwawesa", "Kasemeni", "Ngombeni"],
+                "Kilifi North": ["Tezo", "Sokoni", "Kibarani", "Dabaso", "Matsangoni"],
+                "Kilifi South": ["Junju", "Mwarakaya", "Changamwe", "Shimo la Tewa"],
+                "Magarini": ["Marafa", "Magarini", "Gongoni", "Adu", "Garashi"],
+                "Malindi": ["Malindi Town", "Shella", "Watamu", "Barani", "Jilore"],
+                "Rabai": ["Ruruma", "Kambe/Ribe", "Rabai/Kisurutini"]
+            },
+            "Kirinyaga": {
+                "Gichugu": ["Kabare", "Kianyaga", "Gichugu", "Njukiini"],
+                "Kirinyaga Central": ["Kerugoya", "Inoi", "Mutira", "Kanyekini"],
+                "Mwea": ["Mutithi", "Tebere", "Thiba", "Wamumu", "Nyangati"],
+                "Ndia": ["Mukure", "Kiine", "Kariti"]
+            },
+            "Kisii": {
+                "Bobasi": ["Masige West", "Masige East", "Bobasi Central", "Bobasi Bogetaorio", "Sameta"],
+                "Bomachoge Borabu": ["Bomachoge Chache", "Bomachoge Borabu", "Boochi Borabu", "Majoge", "Machoge"],
+                "Bomachoge Chache": ["Bomachoge Chache", "Bomachoge Borabu", "Boochi Borabu", "Majoge", "Machoge"],
+                "Kitutu Chache North": ["Monyerero", "Sensi", "Marani", "Kebere"],
+                "Kitutu Chache South": ["Bogusero", "Bogeka", "Nyakoe", "Bosoti", "Bogichora"],
+                "Nyaribari Chache": ["Bobaracho", "Kiogoro", "Mosobeti", "Ibeno", "Masimba"],
+                "Nyaribari Masaba": ["Ichuni", "Nyamasibi", "Masimba", "Gesusu", "Kiamokama"],
+                "South Mugirango": ["Etago", "Getenga", "Itumbe", "Mogonga", "Bogetenga"]
+            },
+            "Kisumu": {
+                "Kisumu Central": ["Railways", "Kaloleni", "Shauri Moyo", "Market Milimani", "Kondele"],
+                "Kisumu East": ["Kajulu", "Kolwa East", "Kolwa Central", "Manyatta B", "Nyalenda"],
+                "Kisumu West": ["South West Kisumu", "North West Kisumu", "Central Kisumu", "Kisumu North"],
+                "Muhoroni": ["Chemelil", "Miwani", "Muhoroni", "Ombeyi", "Tamu"],
+                "Nyakach": ["North Nyakach", "East Nyakach", "South East Nyakach", "West Nyakach"],
+                "Nyando": ["Awasi", "Kabonyo", "Kobura", "Miwani", "Ombeyi"],
+                "Seme": ["North West Kisumu", "South West Kisumu", "Central Seme", "East Seme"]
+            },
+            "Kitui": {
+                "Ikutha": ["Kanziko", "Ikutha", "Athi", "Nzambani"],
+                "Katulani": ["Katulani", "Kisasi", "Mbitini"],
+                "Kisasi": ["Kisasi", "Mbitini", "Katulani"],
+                "Kitui Central": ["Miambani", "Township", "Kyangwithya West", "Kyangwithya East"],
+                "Kitui Rural": ["Kwavonza", "Kanyangi", "Migwani", "Nzambani"],
+                "Kitui South": ["Athi", "Ikutha", "Kanziko", "Mutomo", "Mutha"],
+                "Kitui West": ["Mutonguni", "Kauwi", "Matinyani", "Kwa Vonza"],
+                "Kyuso": ["Kyuso", "Migwani", "Nzambani", "Tseikuru"],
+                "Lower Yatta": ["Yatta", "Kithimani", "Ndalani", "Katangi"],
+                "Matungulu": ["Matungulu North", "Matungulu East", "Matungulu West", "Tala"],
+                "Migwani": ["Migwani", "Nzambani", "Kisasi"],
+                "Mumoni": ["Mumoni", "Tseikuru", "Tharaka"],
+                "Mutitu": ["Mutitu", "Mutitu North", "Zombe"],
+                "Mutitu North": ["Mutitu", "Mutitu North", "Zombe"],
+                "Mutomo": ["Mutomo", "Ikutha", "Kanziko", "Athi"],
+                "Mwingi Central": ["Mwingi Central", "Mwingi East", "Mwingi West", "Nguni"],
+                "Mwingi North": ["Mwingi North", "Kyuso", "Mumoni", "Tseikuru"],
+                "Mwingi West": ["Mwingi West", "Nguni", "Mwingi Central"],
+                "Nzambani": ["Nzambani", "Migwani", "Kisasi"],
+                "Tharaka": ["Tharaka", "Mumoni", "Tseikuru"]
+            },
+            "Kwale": {
+                "Kinango": ["Kinango", "Ndavaya", "Puma", "Mackinnon Road", "Chengoni"],
+                "Lunga Lunga": ["Lunga Lunga", "Pongwe Kikoneni", "Dzombo", "Mwereni"],
+                "Matuga": ["Tsimba Golini", "Waa", "Tiwi", "Kubo South", "Mkongani"],
+                "Msambweni": ["Gombato Bongwe", "Ukunda", "Kinondo", "Ramisi"]
+            },
+            "Laikipia": {
+                "Laikipia Central": ["Nanyuki", "Tigithi", "Ngobit", "Thingithu"],
+                "Laikipia East": ["Umande", "Nanyuki", "Tigithi"],
+                "Laikipia North": ["Sosian", "Mukogodo East", "Mukogodo West"],
+                "Laikipia West": ["Rumuruti", "Marmanet", "Igwamiti", "Salama", "Githiga"],
+                "Nyahururu": ["Githiga", "Igwamiti", "Marmanet", "Rumuruti", "Salama"]
+            },
+            "Lamu": {
+                "Lamu East": ["Faza", "Basuba", "Kiunga"],
+                "Lamu West": ["Shella", "Mkomani", "Hindi", "Mkunumbi", "Hongwe", "Witu"]
+            },
+            "Machakos": {
+                "Athi River": ["Athi River", "Kinanie", "Muthwani", "Syokimau", "Katani"],
+                "Kangundo": ["Kangundo North", "Kangundo Central", "Kangundo East", "Kivaani", "Mwitasyano"],
+                "Kathiani": ["Lower Kaewa", "Upper Kaewa", "Iveti", "Mitaboni", "Kathiani"],
+                "Machakos Town": ["Mumbuni", "Mua", "Kalama", "Mutituni", "Kola"],
+                "Masinga": ["Masinga", "Kivaa", "Ekalakala", "Muthesya", "Ndithini"],
+                "Matungulu": ["Matungulu North", "Matungulu East", "Matungulu West", "Tala"],
+                "Mavoko": ["Athi River", "Kinanie", "Muthwani", "Syokimau", "Katani"],
+                "Mwala": ["Masii", "Muthetheni", "Mbiuni", "Kibauni", "Wamunyu"],
+                "Yatta": ["Ikombe", "Katangi", "Kithimani", "Matuu", "Ndalani"]
+            },
+            "Makueni": {
+                "Kaiti": ["Kaiti", "Kee", "Kilungu", "Ilima"],
+                "Kibwezi East": ["Masongaleni", "Mtito Andei", "Thange", "Ivingoni"],
+                "Kibwezi West": ["Kikumbulyu North", "Kikumbulyu South", "Kibwezi", "Makindu", "Nguumo"],
+                "Kilome": ["Kasikeu", "Mukaa", "Kiima Kiu/Kalanzoni"],
+                "Makueni": ["Muvau", "Mavindini", "Kitise/Kithuki", "Wote", "Kathonzweni"],
+                "Mbooni": ["Tulimani", "Mbooni", "Kithungo/Kitundu", "Kisau", "Waia", "Kalawa"]
+            },
+            "Mandera": {
+                "Banissa": ["Banissa", "Derkhale", "Guba", "Malkamari"],
+                "Lafey": ["Lafey", "Waranqara", "Alango Gof", "Baharero"],
+                "Mandera East": ["Township", "Neboi", "Khalalio", "Arabia"],
+                "Mandera North": ["Ashabito", "Guticha", "Morothile", "Rhamu"],
+                "Mandera South": ["Wargadud", "Kutulo", "Elwak South", "Elwak North"],
+                "Mandera West": ["Takaba", "Lagsure", "Dandu", "Gither"]
+            },
+            "Marsabit": {
+                "Laisamis": ["Laisamis", "Marsabit Central", "Marsabit North", "Marsabit South"],
+                "Moyale": ["Moyale", "Golole", "Obbu", "Sololo", "Heillu"],
+                "North Horr": ["North Horr", "Dukana", "Maikona", "Turbi"],
+                "Saku": ["Saku", "Sagante", "Karare", "Mountain"]
+            },
+            "Meru": {
+                "Buuri": ["Timau", "Kisima", "Kiirua", "Naari", "Ruiri"],
+                "Igembe Central": ["Akachiu", "Athiru Gaiti", "Igembe Central", "Igembe North", "Igembe South"],
+                "Igembe North": ["Akachiu", "Athiru Gaiti", "Igembe Central", "Igembe North", "Igembe South"],
+                "Igembe South": ["Akachiu", "Athiru Gaiti", "Igembe Central", "Igembe North", "Igembe South"],
+                "Imenti Central": ["Abothuguchi Central", "Abothuguchi West", "Imenti Central"],
+                "Imenti North": ["Municipality", "Ntima East", "Ntima West", "Nyaki", "Thangatha"],
+                "Imenti South": ["Abogeta East", "Abogeta West", "Nkuene", "Mitunguu", "Igoji"],
+                "Tigania Central": ["Tigania Central", "Tigania East", "Tigania West"],
+                "Tigania East": ["Tigania Central", "Tigania East", "Tigania West"],
+                "Tigania West": ["Tigania Central", "Tigania East", "Tigania West"]
+            },
+            "Migori": {
+                "Awendo": ["North Sakwa", "South Sakwa", "West Sakwa", "Central Sakwa"],
+                "Kuria East": ["Ntimaru West", "Ntimaru East", "Nyabasi East", "Nyabasi West"],
+                "Kuria West": ["Bukira East", "Bukira Central", "Bukira West", "Isibania", "Masaba"],
+                "Nyatike": ["Kachieng'", "Kanyasa", "North Kadem", "Macalder", "Got Kachola"],
+                "Rongo": ["North Kamagambo", "Central Kamagambo", "East Kamagambo", "South Kamagambo"],
+                "Suna East": ["Kakrao", "Kwa", "Suna Central", "Suna West"],
+                "Suna West": ["Wiga", "Wasweta II", "Ragana-Oruba", "Wasimbete"],
+                "Uriri": ["North Ugenya", "East Ugenya", "South Ugenya", "West Ugenya"]
+            },
+            "Mombasa": {
+                "Changamwe": ["Changamwe", "Chaani", "Kipevu", "Miritini", "Port Reitz"],
+                "Jomvu": ["Jomvu Kuu", "Mikindani", "Miritini"],
+                "Kisauni": ["Bamburi", "Shanzu", "Mtopanga", "Magogoni", "Mjambere"],
+                "Likoni": ["Mtongwe", "Shika Adabu", "Bofu", "Likoni", "Timbwani"],
+                "Mvita": ["Mji wa Kale", "Bondeni", "King'orani", "Makadara", "Tudor"],
+                "Nyali": ["Kongowea", "Kadzandani", "Ziwa la Ng'ombe", "Mkomani", "Frere Town"]
+            },
+            "Murang'a": {
+                "Gatanga": ["Gatanga", "Kakuzi", "Mugumo", "Ithanga", "Kihumbu-ini"],
+                "Kahuro": ["Kahuro", "Muthithi", "Ng'araria", "Ruguru", "Wempa"],
+                "Kandara": ["Kandara", "Muruka", "Gaichanjiru", "Ithiru", "Ruchu"],
+                "Kangema": ["Kanyenyaini", "Muguru", "Rwathia", "Kangema"],
+                "Kigumo": ["Kigumo", "Muthithi", "Kahumbu", "Muguru", "Kiangai"],
+                "Kiharu": ["Wangu", "Mbiri", "Makuyu", "Murang'a South", "Kamahuha"],
+                "Mathioya": ["Mathioya", "Kamacharia", "Njumbi", "Gitugi", "Kiru"],
+                "Maragwa": ["Kimorori", "Nginda", "Kambiti", "Kamahuha", "Maragwa Ridge"]
+            },
+            "Nairobi": {
+                "Dagoretti North": ["Kilimani", "Kawangware", "Gatina", "Kileleshwa", "Kabiro"],
+                "Dagoretti South": ["Mutu-ini", "Ngando", "Riruta", "Uthiru", "Waithaka"],
+                "Embakasi Central": ["Kayole Central", "Kayole North", "Kayole South", "Komarock", "Matopeni"],
+                "Embakasi East": ["Upper Savanna", "Lower Savanna", "Embakasi", "Utawala", "Mihango"],
+                "Embakasi North": ["Kariobangi North", "Kariobangi South", "Dandora Area I", "Dandora Area II", "Dandora Area III", "Dandora Area IV"],
+                "Embakasi South": ["Imara Daima", "Kwa Njenga", "Kwa Reuben", "Pipeline", "Kware"],
+                "Embakasi West": ["Umoja I", "Umoja II", "Mowlem", "Kariobangi South"],
+                "Kamukunji": ["Eastleigh North", "Eastleigh South", "Pumwani", "California", "Airbase"],
+                "Kasarani": ["Kasarani", "Mwiki", "Njiru", "Ruai", "Clay City"],
+                "Kibra": ["Laini Saba", "Lindi", "Makina", "Woodley", "Sarang'ombe"],
+                "Lang'ata": ["Karen", "Nairobi West", "Mugumo-ini", "Nyayo Highrise", "South C"],
+                "Makadara": ["Viwandani", "Harambee", "Makongeni", "Pumwani"],
+                "Mathare": ["Mabatini", "Ngei", "Mlango Kubwa", "Kiamaiko", "Huruma"],
+                "Roysambu": ["Roysambu", "Garden Estate", "Ridgeways", "Kahawa", "Kahawa West"],
+                "Ruaraka": ["Baba Dogo", "Dandora", "Korogocho", "Lucky Summer", "Mathare North"],
+                "Starehe": ["Nairobi Central", "Ngara", "Pangani", "Ziwani", "Landimawe"],
+                "Westlands": ["Kitisuru", "Parklands", "Highridge", "Kangemi", "Mountain View", "Spring Valley"]
+            },
+            "Nakuru": {
+                "Bahati": ["Bahati", "Kabatini", "Kiamaina", "Lanet/Umoja", "Dundori"],
+                "Gilgil": ["Gilgil", "Elementaita", "Mbaruk", "Malewa West"],
+                "Kuresoi North": ["Kiptororo", "Nyota", "Sirikwa", "Kamara"],
+                "Kuresoi South": ["Amalo", "Keringet", "Kiptagich", "Tinet"],
+                "Molo": ["Molo", "Elburgon", "Mariashoni", "Turi", "Siokwet"],
+                "Naivasha": ["Biashara", "Hells Gate", "Lake View", "Maiella", "Maai Mahiu", "Olkaria", "Naivasha East", "Naivasha West"],
+                "Nakuru Town East": ["Biashara", "Kivumbini", "Flamingo", "Menengai", "Nakuru East"],
+                "Nakuru Town West": ["Barut", "London", "Kapkures", "Rhoda", "Shaabab"],
+                "Njoro": ["Njoro", "Nessuit", "Mau Narok", "Lare", "Kihingo"],
+                "Rongai": ["Mosop", "Solai", "Soin", "Elburgon", "Visoi"],
+                "Subukia": ["Subukia", "Kabazi", "Waseges"]
+            },
+            "Nandi": {
+                "Aldai": ["Aldai", "Kabwareng", "Kaptumo", "Kobujoi", "Terik"],
+                "Chesumei": ["Chemundu", "Kapsoton", "Kiptuya", "Lelmokwo", "Chemelil"],
+                "Emgwen": ["Chepkumia", "Emgwen", "Kapsabet", "Kilibwoni"],
+                "Mosop": ["Chebara", "Kabiyet", "Kabisaga", "Kipkaren", "Ndalat"],
+                "Namdi Hills": ["Kaptel", "Kiptabach", "Nandi Hills", "Ol'Lessos"],
+                "Tinderet": ["Tinderet", "Kaplamai", "Kapsimotwo", "Sangalo"]
+            },
+            "Narok": {
+                "Emurua Dikirr": ["Ilkerin", "Ololmasani", "Mogondo", "Kapsasian"],
+                "Kilgoris": ["Kilgoris", "Angata Barikoi", "Keyian", "Kimintet", "Lolgorian"],
+                "Narok East": ["Mosiro", "Ildamat", "Suswa", "Maji Mazuri"],
+                "Narok North": ["Olpusimoru", "Olokurto", "Koyiaki", "Sakutiek", "Nkareta"],
+                "Narok South": ["Majimoto", "Ololulung'a", "Melelo", "Loita", "Sogoo"],
+                "Narok West": ["Ilmotiook", "Mara", "Siana", "Naikarra"],
+                "Transmara East": ["Emarti", "Kapsasian", "Mogondo", "Ololmasani"],
+                "Transmara West": ["Keian", "Keyian", "Lolgorian", "Maji Mazuri"]
+            },
+            "Nyamira": {
+                "Borabu": ["Borabu", "Mekenene", "Kiabonyoru", "Nyansiongo"],
+                "Manga": ["Manga", "Gesima", "Magombo", "Masaba", "Chitago"],
+                "Masaba North": ["Rigoma", "Gachuba", "Kemera", "Magombo"],
+                "Nyamira North": ["Ekerenyo", "Itibo", "Bokeira", "Magwagwa"],
+                "Nyamira South": ["Nyamira", "Manga", "Borabu", "Rigoma"]
+            },
+            "Nyandarua": {
+                "Kinangop": ["Engineer", "Gathara", "North Kinangop", "Murungaru", "Njambini", "Magumu"],
+                "Kipipiri": ["Kipipiri", "Geta", "Wanjohi", "Rurii"],
+                "Ndaragwa": ["Leshau", "Kiriita", "Central", "Ndaragwa"],
+                "Ol Kalou": ["Ol Kalou", "Kaimbaga", "Rurii", "Kanjuiri Ridge"],
+                "Ol Jorok": ["Ol Jorok", "Gathanji", "Gatimu", "Weru"]
+            },
+            "Nyeri": {
+                "Kieni": ["Kieni East", "Kieni West", "Mweiga", "Naromoru", "Endarasha"],
+                "Mathira": ["Karatina", "Kirimukuyu", "Mathira East", "Ruguru", "Thunguma"],
+                "Mukurweini": ["Mukurweini West", "Mukurweini Central", "Rugi", "Gikondi"],
+                "Nyeri Town": ["Gatitu", "Kamakwa", "Kiganjo", "Ruring'u", "Skuta"],
+                "Othaya": ["Chinga", "Iria-ini", "Karima", "Mahiga", "Thuti"],
+                "Tetu": ["Aguthi", "Gakarara", "Iriaini", "Karima", "Wamagana"]
+            },
+            "Samburu": {
+                "Samburu Central": ["Maralal", "Poror", "Loosuk", "Poro", "Lodokejek"],
+                "Samburu East": ["Wamba", "Waso", "Nyiro", "Suguta Marmar"],
+                "Samburu North": ["Baragoi", "South Horr", "El-Barta", "Nachola", "Ndoto"]
+            },
+            "Siaya": {
+                "Alego Usonga": ["Siaya Township", "North Alego", "South Alego", "Central Alego", "West Alego", "Usonga"],
+                "Bondo": ["West Yimbo", "Central Sakwa", "South Sakwa", "North Sakwa", "East Sakwa"],
+                "Gem": ["North Gem", "West Gem", "Central Gem", "Yala Township", "East Gem", "South Gem"],
+                "Rarieda": ["East Asembo", "West Asembo", "North Uyoma", "South Uyoma", "West Uyoma"],
+                "Ugenya": ["North Ugenya", "East Ugenya", "South Ugenya", "West Ugenya"],
+                "Ugunja": ["Sidindi", "Sigomere", "Ugunja"]
+            },
+            "Taita-Taveta": {
+                "Mwatate": ["Chawia", "Bura", "Mwatate", "Kidaya", "Rong'e"],
+                "Taveta": ["Chala", "Mahoo", "Bomani", "Mata", "Taveta"],
+                "Voi": ["Mbololo", "Sagalla", "Kaloleni", "Marungu", "Kasigau"],
+                "Wundanyi": ["Wundanyi", "Werugha", "Wumingu", "Mghange", "Kishushe"]
+            },
+            "Tana River": {
+                "Bura": ["Bura", "Chewele", "Hirimani", "Madogo"],
+                "Galole": ["Galole", "Kinakomba", "Mikinduni", "Chewani"],
+                "Garsen": ["Garsen Central", "Garsen North", "Garsen South", "Kipini", "Ndera"]
+            },
+            "Tharaka-Nithi": {
+                "Chuka": ["Chuka", "Igambang'ombe", "Karingani", "Magumoni", "Mugwe", "Tharaka"],
+                "Igambang'ombe": ["Igambang'ombe", "Akithi", "Amwathi", "Ankamia", "Athwana"],
+                "Maara": ["Mitheru", "Muthambi", "Mwimbi", "Ganga", "Chogoria"],
+                "Meru South": ["Chuka", "Igambang'ombe", "Maara", "Tharaka"]
+            },
+            "Trans Nzoia": {
+                "Cherangany": ["Sinyerere", "Sitatunga", "Motosiet", "Cherangany", "Chepsiro"],
+                "Endebess": ["Endebess", "Matumbei", "Kinyoro", "Chepchoina"],
+                "Kiminini": ["Kiminini", "Waitaluk", "Hospital", "Sirende", "Nabiswa"],
+                "Kwanza": ["Kwanza", "Keiyo", "Bidii", "Kapomboi"],
+                "Saboti": ["Saboti", "Machewa", "Tuwani", "Sikhendu", "Ndalu"]
+            },
+            "Turkana": {
+                "Kibish": ["Kibish", "Lokichoggio", "Nanaam"],
+                "Loima": ["Loima", "Lokiriama", "Lopur", "Kotaruk"],
+                "Turkana Central": ["Lodwar Township", "Kanamkemer", "Kerio", "Kang'atotha"],
+                "Turkana East": ["Kapedo", "Lokori", "Lokitaung", "Katilia"],
+                "Turkana North": ["Kaikor", "Lokitaung", "Nakalale", "Kibish"],
+                "Turkana South": ["Katilu", "Lokichar", "Lokapel", "Kalapata"],
+                "Turkana West": ["Kakuma", "Lopur", "Letea", "Nanaam"]
+            },
+            "Uasin Gishu": {
+                "Ainabkoi": ["Kapsoya", "Kaptagat", "Ainabkoi", "Ol'Lessos", "Tapsagoi"],
+                "Kapseret": ["Kapseret", "Kipkenyo", "Langas", "Simat", "Kaptagat"],
+                "Kesses": ["Kesses", "Cheptiret", "Tulwet", "Tarakwa"],
+                "Moiben": ["Moiben", "Karuna", "Sergoit", "Kimumu", "Meibeki"],
+                "Soy": ["Soy", "Kuinet", "Kipsomba", "Mois Bridge", "Segero"],
+                "Turbo": ["Turbo", "Kamagut", "Ngechek", "Sugoi", "Kapsaret"]
+            },
+            "Vihiga": {
+                "Emuhaya": ["Emuhaya", "Central Bunyore", "North East Bunyore", "West Bunyore"],
+                "Hamisi": ["Shiru", "Gisambai", "Shamakhokho", "Banja", "Mumbo"],
+                "Luanda": ["Luanda South", "Luanda North", "Wemilabi", "Mwibona", "Emabungo"],
+                "Sabatia": ["Sabatia", "Chavakali", "North Maragoli", "Wodanga", "Busali"],
+                "Vihiga": ["Vihiga", "Central Maragoli", "Mungoma", "Lygari", "Wamuluma"]
+            },
+            "Wajir": {
+                "Eldas": ["Eldas", "Della", "Lakoley South", "Lakoley North", "Elnur"],
+                "Tarbaj": ["Tarbaj", "Wajir Bor", "Sarman", "Gurar"],
+                "Wajir East": ["Township", "Barwago", "Khorof Harar"],
+                "Wajir North": ["Bute", "Danaba", "Gurar", "Korondile"],
+                "Wajir South": ["Buna", "Habaswein", "Lagboghol South", "Ibrahim Ure"],
+                "Wajir West": ["Ademasajida", "Arbajahan", "Hadado", "Wagalla"]
+            },
+            "West Pokot": {
+                "Kacheliba": ["Kacheliba", "Suam", "Kiwawa", "Alale", "Kapchok"],
+                "Kapenguria": ["Kapenguria", "Riwo", "Mnagei", "Siyoi", "Endugh", "Sook"],
+                "Pokot South": ["Chepareria", "Batei", "Lelan", "Tapach"]
+            }
+        };
+
+        // State Management
+        let currentUser = null;
+        let sellerProducts = [];
+        let buyerLeads = [];
+        let sellerReports = [];
+        let verificationApplication = null;
+        let selectedImages = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            populateAllCounties();
+            await window.supabaseConfig.initializeSupabase();
+            checkAuth();
+        });
+
+        // Populate all county dropdowns
+        function populateAllCounties() {
+            const countySelects = ['regCounty', 'prodCounty', 'setCounty'];
+            countySelects.forEach(id => {
+                const select = document.getElementById(id);
+                if (select) {
+                    Object.keys(locationData).sort().forEach(county => {
+                        select.innerHTML += `<option value="${county}">${county}</option>`;
+                    });
+                }
+            });
+        }
+
+        // Auth Functions
+        function switchTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (tab === 'login') {
+                document.getElementById('loginForm').style.display = 'block';
+                document.getElementById('registerForm').style.display = 'none';
+            } else {
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('registerForm').style.display = 'block';
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            window.supabaseConfig.signIn(email, password)
+                .then(async (data) => {
+                    const seller = await window.supabaseConfig.getSeller(data.user.id);
+                    
+                    currentUser = {
+                        id: data.user.id,
+                        email: data.user.email,
+                        ...seller
+                    };
+                    
+                    showToast('Login successful!', 'success');
+                    showDashboard();
+                })
+                .catch((error) => {
+                    showToast('Login failed: ' + error.message, 'error');
+                });
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const firstName = document.getElementById('regFirstName').value;
+            const lastName = document.getElementById('regLastName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const confirmPass = document.getElementById('regConfirmPassword').value;
+            const phone = document.getElementById('regPhone').value;
+            const location = document.getElementById('regLocation').value;
+
+            if (password !== confirmPass) {
+                showToast('Passwords do not match!', 'error');
+                return;
+            }
+
+            if (!document.getElementById('agreeTerms').checked) {
+                showToast('Please agree to terms and conditions', 'error');
+                return;
+            }
+
+            window.supabaseConfig.signUp(email, password, {
+                firstName,
+                lastName,
+                phone,
+                location
+            })
+                .then(async (data) => {
+                    // Create seller profile
+                    await window.supabaseConfig.createSeller(data.user.id, {
+                        shopName: firstName + ' ' + lastName,
+                        email: email,
+                        phone: phone,
+                        location: location,
+                        bio: ''
+                    });
+
+                    currentUser = {
+                        id: data.user.id,
+                        email: email,
+                        shop_name: firstName + ' ' + lastName,
+                        phone: phone,
+                        location: location,
+                        verified: false,
+                        products: [],
+                        leads: [],
+                        reports: []
+                    };
+
+                    showToast('Registration successful! Welcome to SokoYetu.', 'success');
+                    showDashboard();
+                })
+                .catch((error) => {
+                    showToast('Registration failed: ' + error.message, 'error');
+                });
+        }
+
+        async function checkAuth() {
+            try {
+                const user = await window.supabaseConfig.getCurrentUser();
+                if (user) {
+                    const seller = await window.supabaseConfig.getSeller(user.id);
+                    currentUser = {
+                        id: user.id,
+                        email: user.email,
+                        ...seller
+                    };
+                    showDashboard();
+                }
+            } catch (error) {
+                console.log('No active session');
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('authSection').style.display = 'none';
+            document.getElementById('dashboardSection').classList.add('active');
+            updateDashboardUI();
+            checkProductLimit();
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('dashboardSection').classList.remove('active');
+            document.getElementById('authSection').style.display = 'block';
+            showToast('Logged out successfully', 'success');
+        }
+
+        // Location Functions
+        function updateRegConstituencies() {
+            const county = document.getElementById('regCounty').value;
+            const select = document.getElementById('regConstituency');
+            select.innerHTML = '<option value="">Select Constituency</option>';
+            document.getElementById('regWard').innerHTML = '<option value="">Select Ward</option>';
+            
+            if (county && locationData[county]) {
+                Object.keys(locationData[county]).forEach(c => {
+                    select.innerHTML += `<option value="${c}">${c}</option>`;
+                });
+            }
+        }
+
+        function updateRegWards() {
+            const county = document.getElementById('regCounty').value;
+            const constituency = document.getElementById('regConstituency').value;
+            const select = document.getElementById('regWard');
+            select.innerHTML = '<option value="">Select Ward</option>';
+            
+            if (county && constituency && locationData[county][constituency]) {
+                locationData[county][constituency].forEach(w => {
+                    select.innerHTML += `<option value="${w}">${w}</option>`;
+                });
+            }
+        }
+
+        function updateProdConstituencies() {
+            const county = document.getElementById('prodCounty').value;
+            const select = document.getElementById('prodConstituency');
+            select.innerHTML = '<option value="">Select Constituency</option>';
+            document.getElementById('prodWard').innerHTML = '<option value="">Select Ward</option>';
+            
+            if (county && locationData[county]) {
+                Object.keys(locationData[county]).forEach(c => {
+                    select.innerHTML += `<option value="${c}">${c}</option>`;
+                });
+            }
+        }
+
+        function updateProdWards() {
+            const county = document.getElementById('prodCounty').value;
+            const constituency = document.getElementById('prodConstituency').value;
+            const select = document.getElementById('prodWard');
+            select.innerHTML = '<option value="">Select Ward</option>';
+            
+            if (county && constituency && locationData[county][constituency]) {
+                locationData[county][constituency].forEach(w => {
+                    select.innerHTML += `<option value="${w}">${w}</option>`;
+                });
+            }
+        }
+
+        function updateSettingsConstituencies() {
+            const county = document.getElementById('setCounty').value;
+            const select = document.getElementById('setConstituency');
+            select.innerHTML = '<option value="">Select Constituency</option>';
+            document.getElementById('setWard').innerHTML = '<option value="">Select Ward</option>';
+            
+            if (county && locationData[county]) {
+                Object.keys(locationData[county]).forEach(c => {
+                    select.innerHTML += `<option value="${c}">${c}</option>`;
+                });
+            }
+        }
+
+        function updateSettingsWards() {
+            const county = document.getElementById('setCounty').value;
+            const constituency = document.getElementById('setConstituency').value;
+            const select = document.getElementById('setWard');
+            select.innerHTML = '<option value="">Select Ward</option>';
+            
+            if (county && constituency && locationData[county][constituency]) {
+                locationData[county][constituency].forEach(w => {
+                    select.innerHTML += `<option value="${w}">${w}</option>`;
+                });
+            }
+        }
+
+        // Dashboard Navigation
+        function showDashboardPage(page) {
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            event.target.closest('.menu-item').classList.add('active');
+            
+            document.querySelectorAll('.dashboard-page').forEach(p => p.style.display = 'none');
+            document.getElementById(`page-${page}`).style.display = 'block';
+            
+            if (page === 'products') loadProducts();
+            if (page === 'leads') loadLeads();
+            if (page === 'reports') loadReports();
+            if (page === 'boost') loadBoostProducts();
+        }
+
+        function updateDashboardUI() {
+            if (!currentUser) return;
+            
+            document.getElementById('dashName').textContent = `${currentUser.firstName} ${currentUser.lastName}`;
+            document.getElementById('dashAvatar').textContent = `${currentUser.firstName[0]}${currentUser.lastName[0]}`;
+            
+            if (currentUser.verified) {
+                document.getElementById('verifyBadge').style.display = 'flex';
+                document.getElementById('dashStatus').textContent = 'Verified Seller';
+                document.getElementById('dashStatus').style.color = 'var(--success)';
+            }
+            
+            updateStats();
+        }
+
+        function updateStats() {
+            const totalViews = sellerProducts.reduce((sum, p) => sum + (p.views || 0), 0);
+            document.getElementById('statViews').textContent = totalViews.toLocaleString();
+            document.getElementById('statProducts').textContent = sellerProducts.length;
+            document.getElementById('statSold').textContent = Math.floor(Math.random() * 20);
+            document.getElementById('statLeads').textContent = buyerLeads.length;
+            document.getElementById('productCount').textContent = sellerProducts.length;
+            document.getElementById('leadCount').textContent = buyerLeads.length;
+        }
+
+        // Product Management with 2 Product Limit
+        function checkProductLimit() {
+            const limitDiv = document.getElementById('productLimitCheck');
+            const form = document.getElementById('addProductForm');
+            
+            if (!currentUser.verified && sellerProducts.length >= 2) {
+                limitDiv.innerHTML = `
+                    <div class="limit-warning">
+                        <i class="fas fa-exclamation-circle fa-2x"></i>
+                        <div>
+                            <strong>Product Limit Reached</strong>
+                            <p>You have reached the maximum of 2 products for basic sellers. 
+                            <a href="#" onclick="showDashboardPage('verification')" style="color: var(--primary); font-weight: 600;">Get verified</a> 
+                            to post up to 10 products or unlimited for Enterprise.</p>
+                        </div>
+                    </div>
+                `;
+                form.style.display = 'none';
+            } else {
+                limitDiv.innerHTML = '';
+                form.style.display = 'block';
+            }
+        }
+
+        function toggleJobFields() {
+            const category = document.getElementById('prodCategory').value;
+            const jobFields = document.getElementById('jobFields');
+            
+            if (category === 'jobs') {
+                jobFields.style.display = 'block';
+            } else {
+                jobFields.style.display = 'none';
+            }
+        }
+
+        function handleImageSelect(input) {
+            if (input.files.length > 2) {
+                showToast('Maximum 2 images allowed', 'error');
+                input.value = '';
+                return;
+            }
+            
+            selectedImages = Array.from(input.files);
+            const container = document.getElementById('selectedImages');
+            container.innerHTML = '';
+            
+            selectedImages.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    container.innerHTML += `
+                        <div style="position: relative; width: 80px; height: 80px;">
+                            <img src="${e.target.result}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+                            <button onclick="removeImage(${index})" style="position: absolute; top: -5px; right: -5px; background: var(--danger); color: white; border: none; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; font-size: 10px;">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function removeImage(index) {
+            selectedImages.splice(index, 1);
+            document.getElementById('prodImages').value = '';
+            document.getElementById('selectedImages').innerHTML = '';
+            // Re-render remaining images
+            selectedImages.forEach((file, idx) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('selectedImages').innerHTML += `
+                        <div style="position: relative; width: 80px; height: 80px;">
+                            <img src="${e.target.result}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+                            <button onclick="removeImage(${idx})" style="position: absolute; top: -5px; right: -5px; background: var(--danger); color: white; border: none; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; font-size: 10px;">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function handleAddProduct(e) {
+            e.preventDefault();
+            
+            if (!currentUser.verified && sellerProducts.length >= 2) {
+                showToast('Product limit reached. Please verify your account.', 'error');
+                return;
+            }
+            
+            const product = {
+                id: Date.now(),
+                title: document.getElementById('prodTitle').value,
+                category: document.getElementById('prodCategory').value,
+                condition: document.getElementById('prodCondition').value,
+                price: parseInt(document.getElementById('prodPrice').value),
+                originalPrice: parseInt(document.getElementById('prodOriginalPrice').value) || 0,
+                description: document.getElementById('prodDescription').value,
+                county: document.getElementById('prodCounty').value,
+                constituency: document.getElementById('prodConstituency').value,
+                ward: document.getElementById('prodWard').value,
+                specificLocation: document.getElementById('prodSpecificLocation').value,
+                negotiable: document.getElementById('prodNegotiable').checked,
+                status: 'active',
+                views: 0,
+                images: selectedImages.length,
+                date: new Date().toISOString()
+            };
+            
+            // Add job-specific fields if applicable
+            if (product.category === 'jobs') {
+                product.jobType = document.getElementById('jobType').value;
+                product.salary = document.getElementById('jobSalary').value;
+            }
+            
+            sellerProducts.push(product);
+            selectedImages = [];
+            showToast('Product added successfully!', 'success');
+            e.target.reset();
+            document.getElementById('selectedImages').innerHTML = '';
+            checkProductLimit();
+            showDashboardPage('products');
+            document.querySelector('[onclick="showDashboardPage(\'products\')"]').classList.add('active');
+        }
+
+        function loadProducts() {
+            const container = document.getElementById('productsList');
+            
+            if (sellerProducts.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-box-open"></i>
+                        <p>No products yet. Start selling today!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = `
+                <table class="products-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>Views</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            sellerProducts.forEach(product => {
+                const categoryIcon = {
+                    'electronics': 'fa-tv', 'phones': 'fa-mobile-alt', 'vehicles': 'fa-car',
+                    'furniture': 'fa-couch', 'fashion': 'fa-tshirt', 'home': 'fa-home',
+                    'sports': 'fa-futbol', 'property': 'fa-building', 'jobs': 'fa-briefcase',
+                    'agriculture': 'fa-seedling', 'construction': 'fa-hard-hat', 'health': 'fa-heartbeat',
+                    'education': 'fa-graduation-cap', 'pets': 'fa-paw'
+                }[product.category] || 'fa-box';
+                
+                html += `
+                    <tr>
+                        <td>
+                            <div class="product-cell">
+                                <div class="product-thumb" style="background: var(--gray-light); display: flex; align-items: center; justify-content: center;">
+                                    <i class="fas ${categoryIcon}" style="color: var(--gray);"></i>
+                                </div>
+                                <div class="product-info-cell">
+                                    <h4>${product.title}</h4>
+                                    <span>${product.county}, ${product.ward}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>KSh ${product.price.toLocaleString()}</td>
+                        <td><span class="status-badge status-${product.status}">${product.status}</span></td>
+                        <td>${product.views}</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn edit" onclick="editProduct(${product.id})" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="action-btn boost" onclick="boostProduct(${product.id})" title="Boost">
+                                    <i class="fas fa-rocket"></i>
+                                </button>
+                                <button class="action-btn delete" onclick="deleteProduct(${product.id})" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function editProduct(id) {
+            const product = sellerProducts.find(p => p.id === id);
+            if (!product) return;
+            
+            document.getElementById('editProductId').value = id;
+            document.getElementById('editTitle').value = product.title;
+            document.getElementById('editPrice').value = product.price;
+            document.getElementById('editDescription').value = product.description;
+            document.getElementById('editStatus').value = product.status;
+            
+            document.getElementById('editProductModal').classList.add('active');
+        }
+
+        function handleEditProduct(e) {
+            e.preventDefault();
+            const id = parseInt(document.getElementById('editProductId').value);
+            const product = sellerProducts.find(p => p.id === id);
+            
+            if (product) {
+                product.title = document.getElementById('editTitle').value;
+                product.price = parseInt(document.getElementById('editPrice').value);
+                product.description = document.getElementById('editDescription').value;
+                product.status = document.getElementById('editStatus').value;
+                
+                showToast('Product updated successfully!', 'success');
+                closeEditModal();
+                loadProducts();
+            }
+        }
+
+        function closeEditModal() {
+            document.getElementById('editProductModal').classList.remove('active');
+        }
+
+        function deleteProduct(id) {
+            if (confirm('Are you sure you want to delete this product?')) {
+                sellerProducts = sellerProducts.filter(p => p.id !== id);
+                showToast('Product deleted', 'success');
+                loadProducts();
+                updateStats();
+                checkProductLimit();
+            }
+        }
+
+        function boostProduct(id) {
+            showDashboardPage('boost');
+            document.getElementById('boostProduct').value = id;
+        }
+
+        // Verification Application
+        function submitVerification() {
+            const reason = document.getElementById('verifyReason').value;
+            const businessType = document.getElementById('businessType').value;
+            const idNumber = document.getElementById('idNumber').value;
+            
+            if (!reason || !businessType || !idNumber) {
+                showToast('Please fill all required fields', 'error');
+                return;
+            }
+            
+            if (!document.getElementById('verifyAccuracy').checked) {
+                showToast('Please confirm information accuracy', 'error');
+                return;
+            }
+            
+            verificationApplication = {
+                reason: reason,
+                businessType: businessType,
+                businessReg: document.getElementById('businessReg').value,
+                idNumber: idNumber,
+                status: 'pending_payment',
+                date: new Date().toISOString()
+            };
+            
+            document.getElementById('verificationForm').style.display = 'none';
+            document.getElementById('paymentSection').style.display = 'block';
+            showToast('Application submitted! Please complete payment.', 'success');
+        }
+
+        function makePayment(amount, tier) {
+            window.open('https://store.pesapal.com/base44bingwasokonidata', '_blank');
+            showToast(`Please complete payment for ${tier} package`, 'success');
+        }
+
+        function submitPaymentConfirmation() {
+            const code = document.getElementById('paymentCode').value;
+            if (!code) {
+                showToast('Please enter payment confirmation code', 'error');
+                return;
+            }
+            
+            verificationApplication.paymentCode = code;
+            verificationApplication.status = 'pending_review';
+            
+            document.getElementById('paymentSection').style.display = 'none';
+            document.getElementById('pendingReview').style.display = 'block';
+            showToast('Payment confirmed! Under review.', 'success');
+        }
+
+        // Boost Sales with Dynamic Pricing
+        function updateBoostPrice(views) {
+            views = parseInt(views);
+            let price, duration;
+            
+            if (views <= 1000) {
+                price = 100;
+                duration = '2 days';
+            } else if (views <= 3000) {
+                price = 300;
+                duration = '5 days';
+            } else if (views <= 10000) {
+                price = 800;
+                duration = '7 days';
+            } else if (views <= 25000) {
+                price = 2000;
+                duration = '14 days';
+            } else {
+                price = 5000;
+                duration = '30 days';
+            }
+            
+            document.getElementById('targetViews').textContent = views.toLocaleString();
+            document.getElementById('boostPrice').textContent = price;
+            document.getElementById('boostDuration').textContent = duration;
+        }
+
+        function loadBoostProducts() {
+            const select = document.getElementById('boostProduct');
+            select.innerHTML = '<option value="">Choose a product...</option>';
+            
+            sellerProducts.forEach(p => {
+                select.innerHTML += `<option value="${p.id}">${p.title}</option>`;
+            });
+        }
+
+        function processBoost() {
+            const productId = document.getElementById('boostProduct').value;
+            if (!productId) {
+                showToast('Please select a product to boost', 'error');
+                return;
+            }
+            
+            document.getElementById('boostPaymentSection').style.display = 'block';
+        }
+
+        function submitBoostPayment() {
+            const code = document.getElementById('boostPaymentCode').value;
+            if (!code) {
+                showToast('Please enter payment confirmation code', 'error');
+                return;
+            }
+            
+            showToast('Boost activated! Your product will be featured.', 'success');
+            document.getElementById('boostPaymentSection').style.display = 'none';
+            document.getElementById('boostProduct').value = '';
+            document.getElementById('viewsSlider').value = 1000;
+            updateBoostPrice(1000);
+        }
+
+        // Lead Management
+        function showLeadForm() {
+            document.getElementById('leadModal').classList.add('active');
+        }
+
+        function closeLeadModal() {
+            document.getElementById('leadModal').classList.remove('active');
+        }
+
+        function handleAddLead(e) {
+            e.preventDefault();
+            
+            const lead = {
+                id: Date.now(),
+                name: document.getElementById('leadName').value,
+                email: document.getElementById('leadEmail').value,
+                phone: document.getElementById('leadPhone').value,
+                product: document.getElementById('leadProduct').value,
+                notes: document.getElementById('leadNotes').value,
+                date: new Date().toLocaleDateString()
+            };
+            
+            buyerLeads.push(lead);
+            showToast('Lead added successfully!', 'success');
+            closeLeadModal();
+            loadLeads();
+            updateStats();
+        }
+
+        function loadLeads() {
+            const container = document.getElementById('leadsList');
+            
+            if (buyerLeads.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-address-book"></i>
+                        <p>No leads yet. Buyers who contact you will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '<div style="display: flex; flex-direction: column; gap: 1rem;">';
+            
+            buyerLeads.forEach(lead => {
+                html += `
+                    <div style="background: #f8f9fa; padding: 1.5rem; border-radius: var(--radius); border-left: 4px solid var(--primary);">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <h4 style="font-weight: 600;">${lead.name}</h4>
+                            <span style="color: var(--gray); font-size: 0.85rem;">${lead.date}</span>
+                        </div>
+                        ${lead.email ? `<p style="margin-bottom: 0.25rem;"><i class="fas fa-envelope" style="color: var(--gray); width: 20px;"></i> ${lead.email}</p>` : ''}
+                        ${lead.phone ? `<p style="margin-bottom: 0.25rem;"><i class="fas fa-phone" style="color: var(--gray); width: 20px;"></i> ${lead.phone}</p>` : ''}
+                        ${lead.product ? `<p style="margin-bottom: 0.25rem;"><i class="fas fa-box" style="color: var(--gray); width: 20px;"></i> Interested in: ${lead.product}</p>` : ''}
+                        ${lead.notes ? `<p style="margin-top: 0.5rem; color: var(--gray); font-style: italic;">"${lead.notes}"</p>` : ''}
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // Reports
+        function loadReports() {
+            const container = document.getElementById('reportsList');
+            
+            if (sellerReports.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-shield-alt"></i>
+                        <p>No reports against you. Keep up the good work!</p>
+                    </div>
+                `;
+                return;
+            }
+        }
+
+        function requestReview() {
+            showToast('Review request submitted. Admin will contact you within 48 hours.', 'success');
+        }
+
+        // Settings
+        function handleUpdateProfile(e) {
+            e.preventDefault();
+            showToast('Profile updated successfully!', 'success');
+        }
+
+        function deleteAccount() {
+            if (confirm('WARNING: This will permanently delete your account and all data. This action cannot be undone. Are you sure?')) {
+                showToast('Account deletion request submitted.', 'success');
+                setTimeout(logout, 2000);
+            }
+        }
+
+        // File Upload Handling
+        function handleFileSelect(input, displayId) {
+            if (input.files && input.files[0]) {
+                document.getElementById(displayId).textContent = `Selected: ${input.files[0].name}`;
+            }
+        }
+
+        // Utility Functions
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = toast.querySelector('i');
+            
+            toast.className = 'toast show ' + type;
+            document.getElementById('toastMessage').textContent = message;
+            
+            if (type === 'success') {
+                icon.className = 'fas fa-check-circle';
+            } else if (type === 'error') {
+                icon.className = 'fas fa-exclamation-circle';
+            }
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function goToHome() {
+            window.supabaseConfig.signOut()
+                .then(() => {
+                    currentUser = null;
+                    window.location.href = 'index.html';
+                })
+                .catch((error) => {
+                    console.error('Logout error:', error);
+                    window.location.href = 'index.html';
+                });
+        }
+
+        function showTerms() {
+            alert('TERMS AND CONDITIONS\n\n' +
+                '1. Seller Eligibility\n' +
+                '- Must be 18 years or older\n' +
+                '- Must provide valid identification\n' +
+                '- Must have valid contact information\n\n' +
+                '2. Product Listings\n' +
+                '- Maximum 2 products for unverified sellers\n' +
+                '- Products must be accurately described\n' +
+                '- Prohibited items are not allowed\n' +
+                '- Maximum 2 images per product\n\n' +
+                '3. Verification\n' +
+                '- Requires valid ID and business documents\n' +
+                '- Payment required for verification tiers\n' +
+                '- Review process takes 24-48 hours\n\n' +
+                '4. Fees\n' +
+                '- Verification: KSh 500 - 5,000\n' +
+                '- Boost: KSh 100 - 5,000 based on views\n' +
+                '- All payments via Pesapal\n\n' +
+                '5. Conduct\n' +
+                '- Be honest in all dealings\n' +
+                '- Respond to inquiries promptly\n' +
+                '- No fraudulent activities\n' +
+                '- Comply with all applicable laws\n\n' +
+                '6. Termination\n' +
+                '- Multiple reports may result in ban\n' +
+                '- Permanent bans for serious violations\n' +
+                '- Right to terminate service at any time\n\n' +
+                'Contact: globalventures809@gmail.com | 0718 397 891');
+        }
+
+        function showPrivacy() {
+            alert('PRIVACY POLICY\n\n' +
+                '1. Information Collection\n' +
+                '- Personal identification information\n' +
+                '- Contact details\n' +
+                '- Business information\n' +
+                '- Location data\n\n' +
+                '2. Use of Information\n' +
+                '- To provide seller services\n' +
+                '- To verify identity\n' +
+                '- To process payments\n' +
+                '- To communicate with buyers\n\n' +
+                '3. Data Protection\n' +
+                '- Secure storage of all data\n' +
+                '- No sale to third parties\n' +
+                '- Access limited to authorized personnel\n\n' +
+                '4. Buyer Leads\n' +
+                '- Optional collection of buyer data\n' +
+                '- Sellers responsible for GDPR compliance\n' +
+                '- Platform not liable for data misuse\n\n' +
+                '5. Cookies\n' +
+                '- Used for session management\n' +
+                '- Analytics and improvements\n' +
+                '- Can be disabled in browser\n\n' +
+                '6. Your Rights\n' +
+                '- Access your data\n' +
+                '- Request deletion\n' +
+                '- Update information\n' +
+                '- Withdraw consent\n\n' +
+                'Contact for privacy concerns: globalventures809@gmail.com');
+        }
+
+        // Close modals on outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>

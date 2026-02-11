@@ -1,0 +1,5166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SokoYetu - Kenya's Largest Second-Hand Marketplace</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0"></script>
+    <script src="supabase-config.js"></script>
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --primary-dark: #E85A2D;
+            --secondary: #004E89;
+            --accent: #F7B801;
+            --success: #00A878;
+            --info: #17a2b8;
+            --dark: #1A1A2E;
+            --light: #F8F9FA;
+            --gray: #6C757D;
+            --gray-light: #e9ecef;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --shadow-hover: 0 8px 30px rgba(0,0,0,0.15);
+            --radius: 12px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f5;
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            transition: transform 0.3s;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: white;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1.5rem;
+            transform: rotate(-5deg);
+            transition: transform 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo:hover .logo-icon {
+            transform: rotate(0deg) scale(1.1);
+        }
+
+        /* Enhanced Search Container */
+        .search-container {
+            flex: 1;
+            max-width: 700px;
+            position: relative;
+        }
+
+        .search-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            padding-left: 3rem;
+            padding-right: 100px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            background: rgba(255,255,255,0.95);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .search-bar:focus {
+            outline: none;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.2);
+            background: white;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        .search-scope {
+            position: absolute;
+            right: 0.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--gray-light);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            color: var(--dark);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Autocomplete Dropdown */
+        .autocomplete-dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+            z-index: 1001;
+            border: 1px solid #eee;
+        }
+
+        .autocomplete-dropdown.active {
+            display: block;
+            animation: slideDown 0.2s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .autocomplete-section {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .autocomplete-section:last-child {
+            border-bottom: none;
+        }
+
+        .autocomplete-header {
+            padding: 0.5rem 1.25rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--gray);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .autocomplete-item {
+            padding: 0.75rem 1.25rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: background 0.2s;
+        }
+
+        .autocomplete-item:hover, .autocomplete-item.active {
+            background: #f8f9fa;
+        }
+
+        .autocomplete-item i {
+            color: var(--gray);
+            width: 20px;
+        }
+
+        .autocomplete-item .highlight {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .header-btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+        }
+
+        .header-btn:hover {
+            background: white;
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .header-btn .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--accent);
+            color: var(--dark);
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        .sell-btn {
+            background: var(--accent);
+            color: var(--dark);
+            border: none;
+            font-weight: 700;
+        }
+
+        .sell-btn:hover {
+            background: #FFD700;
+            color: var(--dark);
+        }
+
+        /* Navigation Categories */
+        .nav-categories {
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 0.8rem 0;
+            overflow-x: auto;
+            scrollbar-width: none;
+            position: sticky;
+            top: 70px;
+            z-index: 999;
+        }
+
+        .nav-categories::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            gap: 1rem;
+            white-space: nowrap;
+        }
+
+        .category-pill {
+            padding: 0.6rem 1.2rem;
+            background: #f0f0f0;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .category-pill:hover, .category-pill.active {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255,107,53,0.3);
+        }
+
+        /* Breadcrumb & Back Navigation */
+        .breadcrumb-bar {
+            background: white;
+            border-bottom: 1px solid #eee;
+            padding: 0.75rem 0;
+            display: none;
+        }
+
+        .breadcrumb-bar.visible {
+            display: block;
+        }
+
+        .breadcrumb-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,107,53,0.1);
+        }
+
+        .breadcrumb-divider {
+            color: var(--gray);
+        }
+
+        /* Hero Section with Scrolling Products (Ads) */
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hero-header {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        .hero-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .hero-link {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            opacity: 0.9;
+            transition: opacity 0.3s;
+        }
+
+        .hero-link:hover {
+            opacity: 1;
+        }
+
+        .ads-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .ads-scroll {
+            display: flex;
+            gap: 1.5rem;
+            animation: scrollAds 40s linear infinite;
+            width: max-content;
+        }
+
+        .ads-scroll:hover {
+            animation-play-state: paused;
+        }
+
+        @keyframes scrollAds {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .ad-card {
+            min-width: 280px;
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .ad-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .ad-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--accent);
+            color: var(--dark);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            z-index: 10;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .ad-image {
+            height: 160px;
+            background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ad-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .ad-content {
+            padding: 1rem;
+        }
+
+        .ad-price {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .ad-title {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ad-location {
+            font-size: 0.85rem;
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        /* Main Layout */
+        .main-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+        }
+
+        /* Sidebar Filters */
+        .sidebar {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            height: fit-content;
+            position: sticky;
+            top: 140px;
+            max-height: calc(100vh - 160px);
+            overflow-y: auto;
+        }
+
+        .filter-section {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .filter-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .filter-title {
+            font-weight: 700;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .filter-clear {
+            font-size: 0.8rem;
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .location-select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .location-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255,107,53,0.1);
+        }
+
+        .price-range {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .price-input {
+            width: 100%;
+            padding: 0.7rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .price-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .condition-filters {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .condition-label {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            padding: 0.6rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .condition-label:hover {
+            background: #f8f9fa;
+        }
+
+        .condition-label input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .category-filters {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .category-filter-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.6rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .category-filter-item:hover {
+            background: #f8f9fa;
+        }
+
+        .category-filter-item.active {
+            background: rgba(255,107,53,0.1);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .category-count {
+            font-size: 0.8rem;
+            color: var(--gray);
+            background: var(--gray-light);
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+        }
+
+        /* Products Section */
+        .products-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .results-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .results-count {
+            color: var(--gray);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .active-filters {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-tag {
+            background: rgba(255,107,53,0.1);
+            color: var(--primary);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-tag:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .sort-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sort-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        .sort-select {
+            padding: 0.6rem 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: inherit;
+            cursor: pointer;
+            font-size: 0.9rem;
+            background: white;
+            transition: all 0.3s;
+        }
+
+        .sort-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .product-image-container {
+            position: relative;
+            height: 220px;
+            overflow: hidden;
+            background: #f0f0f0;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+
+        .condition-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            z-index: 5;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .condition-new { background: var(--success); color: white; }
+        .condition-like-new { background: var(--info); color: white; }
+        .condition-used { background: var(--accent); color: var(--dark); }
+
+        .verified-badge {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--secondary);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            z-index: 5;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .save-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 36px;
+            height: 36px;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            z-index: 5;
+            font-size: 1rem;
+        }
+
+        .save-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .save-btn.saved {
+            background: var(--primary);
+            color: white;
+        }
+
+        .product-info {
+            padding: 1.25rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-price {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .product-price .negotiable {
+            font-size: 0.75rem;
+            color: var(--gray);
+            font-weight: 500;
+            background: var(--gray-light);
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+        }
+
+        .product-title {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.75rem;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            font-size: 1rem;
+        }
+
+        .product-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .product-features {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .feature-tag {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.5rem;
+            background: var(--gray-light);
+            color: var(--gray);
+            border-radius: 6px;
+            font-weight: 500;
+        }
+
+        .seller-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid #eee;
+            margin-top: auto;
+        }
+
+        .seller-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .seller-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .seller-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--dark);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .seller-location {
+            font-size: 0.8rem;
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            color: var(--accent);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* Empty State */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            color: var(--gray-light);
+            margin-bottom: 1rem;
+        }
+
+        .empty-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-text {
+            color: var(--gray);
+            margin-bottom: 1.5rem;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255,107,53,0.3);
+        }
+
+        /* Load More */
+        .load-more-container {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .load-more-btn {
+            background: white;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 1rem 3rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .load-more-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .load-more-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Product Detail Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            overflow-y: auto;
+            padding: 2rem;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            max-width: 1100px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlide 0.3s ease;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        @keyframes modalSlide {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+            z-index: 10;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: var(--primary);
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .modal-back {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 0.75rem 1.25rem;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 10;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-back:hover {
+            background: white;
+            transform: translateX(-5px);
+        }
+
+        .modal-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        .modal-image-section {
+            position: relative;
+            height: 100%;
+            min-height: 600px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-nav {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(0,0,0,0.5);
+            padding: 0.5rem;
+            border-radius: 20px;
+        }
+
+        .image-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .image-dot.active {
+            background: white;
+            width: 24px;
+            border-radius: 4px;
+        }
+
+        .modal-info-section {
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .modal-condition {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            width: fit-content;
+        }
+
+        .modal-price {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .price-history {
+            font-size: 0.9rem;
+            color: var(--gray);
+            text-decoration: line-through;
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 1rem;
+            line-height: 1.3;
+        }
+
+        .modal-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .modal-description {
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            font-size: 1.05rem;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .action-btn {
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            color: var(--dark);
+        }
+
+        .action-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(255,107,53,0.05);
+        }
+
+        .seller-card {
+            background: #f8f9fa;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .seller-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .seller-card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .seller-card-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .seller-card-info {
+            flex: 1;
+        }
+
+        .seller-card-info h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .verified-icon {
+            color: var(--success);
+            font-size: 1rem;
+        }
+
+        .seller-stats {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .contact-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .contact-btn {
+            padding: 1rem;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: white;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .contact-btn:hover::before {
+            left: 100%;
+        }
+
+        .contact-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn-whatsapp { background: #25D366; }
+        .btn-email { background: #EA4335; }
+        .btn-sms { background: var(--secondary); }
+        .btn-call { background: var(--success); }
+
+        .safety-tips {
+            background: rgba(0,78,137,0.05);
+            border-left: 4px solid var(--secondary);
+            padding: 1rem;
+            border-radius: 0 8px 8px 0;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--secondary);
+        }
+
+        .safety-tips strong {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .reviews-section {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid #eee;
+        }
+
+        .reviews-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .review-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+
+        .review-card:hover {
+            background: #f0f0f0;
+            transform: translateX(5px);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            align-items: center;
+        }
+
+        .reviewer-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .reviewer-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--gray-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: var(--dark);
+        }
+
+        .reviewer-name {
+            font-weight: 700;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+
+        .review-date {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+
+        .review-rating {
+            color: var(--accent);
+        }
+
+        .review-text {
+            color: #555;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .add-review {
+            margin-top: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            border: 2px solid #eee;
+        }
+
+        .review-input {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            font-family: inherit;
+            resize: none;
+            font-size: 0.95rem;
+        }
+
+        .review-input:focus {
+            outline: none;
+        }
+
+        .btn-submit {
+            padding: 0 1.5rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--dark);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-hover);
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 3000;
+            animation: slideIn 0.3s ease;
+            font-weight: 500;
+        }
+
+        .toast.show {
+            display: flex;
+        }
+
+        .toast.success {
+            background: var(--success);
+        }
+
+        .toast.error {
+            background: #dc3545;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(255,107,53,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            z-index: 999;
+            transition: all 0.3s;
+        }
+
+        .fab:hover {
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 6px 30px rgba(255,107,53,0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                position: static;
+                display: none;
+            }
+            
+            .sidebar.mobile-open {
+                display: block;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 1001;
+                max-height: 100vh;
+                border-radius: 0;
+            }
+            
+            .modal-body {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-image-section {
+                min-height: 300px;
+            }
+            
+            .contact-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .header-container {
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+            
+            .search-container {
+                order: 3;
+                flex-basis: 100%;
+                max-width: 100%;
+            }
+            
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .hero-title {
+                font-size: 1.2rem;
+            }
+            
+            .ad-card {
+                min-width: 260px;
+            }
+        }
+
+        /* Loading Skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 8px;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Comparison Mode */
+        .comparison-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+            padding: 1rem 2rem;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 998;
+            transform: translateY(100%);
+            transition: transform 0.3s;
+        }
+
+        .comparison-bar.active {
+            display: flex;
+            transform: translateY(0);
+        }
+
+        .comparison-items {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .comparison-thumb {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+        }
+
+        .comparison-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* Mobile Filter Toggle */
+        .mobile-filter-toggle {
+            display: none;
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--dark);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            z-index: 997;
+            box-shadow: var(--shadow-hover);
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        @media (max-width: 968px) {
+            .mobile-filter-toggle {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <a href="#" class="logo" onclick="resetHome(); return false;">
+                <div class="logo-icon">
+                    <i class="fas fa-handshake"></i>
+                </div>
+                SokoYetu
+            </a>
+            
+            <div class="search-container">
+                <div class="search-wrapper">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" 
+                           class="search-bar" 
+                           id="searchBar" 
+                           placeholder="Search phones, furniture, cars, locations..." 
+                           oninput="handleSearchInput(this.value)"
+                           onfocus="showAutocomplete()"
+                           onblur="hideAutocomplete()"
+                           onkeydown="handleSearchKeydown(event)">
+                    <button class="search-scope" onclick="toggleSearchScope()">
+                        <i class="fas fa-sliders-h"></i>
+                        <span id="searchScopeText">All</span>
+                    </button>
+                    
+                    <!-- Autocomplete Dropdown -->
+                    <div class="autocomplete-dropdown" id="autocompleteDropdown">
+                        <div class="autocomplete-section" id="recentSearches" style="display: none;">
+                            <div class="autocomplete-header">Recent Searches</div>
+                            <div id="recentList"></div>
+                        </div>
+                        <div class="autocomplete-section">
+                            <div class="autocomplete-header">Popular Searches</div>
+                            <div class="autocomplete-item" onclick="quickSearch('iPhone')">
+                                <i class="fas fa-mobile-alt"></i>
+                                <span>iPhone</span>
+                            </div>
+                            <div class="autocomplete-item" onclick="quickSearch('sofa')">
+                                <i class="fas fa-couch"></i>
+                                <span>Sofa / Furniture</span>
+                            </div>
+                            <div class="autocomplete-item" onclick="quickSearch('Toyota')">
+                                <i class="fas fa-car"></i>
+                                <span>Toyota Cars</span>
+                            </div>
+                            <div class="autocomplete-item" onclick="quickSearch('laptop')">
+                                <i class="fas fa-laptop"></i>
+                                <span>Laptops</span>
+                            </div>
+                        </div>
+                        <div class="autocomplete-section">
+                            <div class="autocomplete-header">Trending Locations</div>
+                            <div class="autocomplete-item" onclick="quickSearch('Nairobi')">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>Nairobi</span>
+                            </div>
+                            <div class="autocomplete-item" onclick="quickSearch('Mombasa')">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>Mombasa</span>
+                            </div>
+                            <div class="autocomplete-item" onclick="quickSearch('Kisumu')">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>Kisumu</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <button class="header-btn" onclick="showSaved()">
+                    <i class="fas fa-heart"></i>
+                    <span>Saved</span>
+                    <span class="badge" id="savedCount" style="display: none;">0</span>
+                </button>
+                <button class="header-btn" onclick="showMessages()">
+                    <i class="fas fa-comment-dots"></i>
+                    <span>Messages</span>
+                </button>
+                <button class="header-btn sell-btn" onclick="openSellModal()">
+                    <i class="fas fa-plus"></i>
+                    <span>Sell</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Breadcrumb / Back Navigation -->
+    <div class="breadcrumb-bar" id="breadcrumbBar">
+        <div class="breadcrumb-container">
+            <div class="back-btn" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to results</span>
+            </div>
+            <span class="breadcrumb-divider">|</span>
+            <span id="breadcrumbText">All Items</span>
+        </div>
+    </div>
+
+    <!-- Navigation Categories -->
+    <nav class="nav-categories">
+        <div class="nav-container">
+            <div class="category-pill active" onclick="filterCategory('all')" data-category="all">
+                <i class="fas fa-th-large"></i> All
+            </div>
+            <div class="category-pill" onclick="filterCategory('electronics')" data-category="electronics">
+                <i class="fas fa-tv"></i> Electronics
+            </div>
+            <div class="category-pill" onclick="filterCategory('phones')" data-category="phones">
+                <i class="fas fa-mobile-alt"></i> Phones
+            </div>
+            <div class="category-pill" onclick="filterCategory('vehicles')" data-category="vehicles">
+                <i class="fas fa-car"></i> Vehicles
+            </div>
+            <div class="category-pill" onclick="filterCategory('furniture')" data-category="furniture">
+                <i class="fas fa-couch"></i> Furniture
+            </div>
+            <div class="category-pill" onclick="filterCategory('fashion')" data-category="fashion">
+                <i class="fas fa-tshirt"></i> Fashion
+            </div>
+            <div class="category-pill" onclick="filterCategory('home')" data-category="home">
+                <i class="fas fa-home"></i> Home
+            </div>
+            <div class="category-pill" onclick="filterCategory('sports')" data-category="sports">
+                <i class="fas fa-futbol"></i> Sports
+            </div>
+            <div class="category-pill" onclick="filterCategory('property')" data-category="property">
+                <i class="fas fa-building"></i> Property
+            </div>
+            <div class="category-pill" onclick="filterCategory('jobs')" data-category="jobs">
+                <i class="fas fa-briefcase"></i> Jobs
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section with Featured Products (Ads) -->
+    <section class="hero-section">
+        <div class="hero-header">
+            <h2 class="hero-title">Featured Deals</h2>
+            <a href="#" class="hero-link" onclick="viewAllFeatured(); return false;">
+                View All <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        <div class="ads-container">
+            <div class="ads-scroll" id="adsScroll">
+                <!-- Featured products injected here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <!-- Sidebar Filters -->
+        <aside class="sidebar" id="sidebar">
+            <div class="filter-section">
+                <div class="filter-header">
+                    <div class="filter-title">
+                        <i class="fas fa-map-marker-alt"></i>
+                        Location
+                    </div>
+                    <span class="filter-clear" onclick="clearLocation()">Clear</span>
+                </div>
+                <select class="location-select" id="countySelect" onchange="updateConstituencies()">
+                    <option value="">All Counties</option>
+                    <option value="Nairobi">Nairobi</option>
+                    <option value="Mombasa">Mombasa</option>
+                    <option value="Kisumu">Kisumu</option>
+                    <option value="Nakuru">Nakuru</option>
+                    <option value="Kiambu">Kiambu</option>
+                    <option value="Kajiado">Kajiado</option>
+                    <option value="Machakos">Machakos</option>
+                    <option value="Kakamega">Kakamega</option>
+                    <option value="Kisii">Kisii</option>
+                    <option value="Meru">Meru</option>
+                    <option value="Uasin Gishu">Uasin Gishu</option>
+                    <option value="Nyeri">Nyeri</option>
+                </select>
+                
+                <select class="location-select" id="constituencySelect" onchange="updateWards()">
+                    <option value="">All Constituencies</option>
+                </select>
+                
+                <select class="location-select" id="wardSelect" onchange="filterByLocation()">
+                    <option value="">All Wards</option>
+                </select>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-header">
+                    <div class="filter-title">
+                        <i class="fas fa-tag"></i>
+                        Price Range (KSh)
+                    </div>
+                    <span class="filter-clear" onclick="clearPrice()">Clear</span>
+                </div>
+                <div class="price-range">
+                    <input type="number" class="price-input" id="minPrice" placeholder="Min" onchange="filterByPrice()">
+                    <span>-</span>
+                    <input type="number" class="price-input" id="maxPrice" placeholder="Max" onchange="filterByPrice()">
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-header">
+                    <div class="filter-title">
+                        <i class="fas fa-star"></i>
+                        Condition
+                    </div>
+                </div>
+                <div class="condition-filters">
+                    <label class="condition-label">
+                        <input type="checkbox" value="new" onchange="filterByCondition()" checked>
+                        <span>Brand New</span>
+                    </label>
+                    <label class="condition-label">
+                        <input type="checkbox" value="like-new" onchange="filterByCondition()" checked>
+                        <span>Like New</span>
+                    </label>
+                    <label class="condition-label">
+                        <input type="checkbox" value="used" onchange="filterByCondition()" checked>
+                        <span>Used</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">
+                    <i class="fas fa-list"></i>
+                    Categories
+                </div>
+                <div class="category-filters" id="categoryFilters">
+                    <!-- Generated dynamically -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- Products Section -->
+        <section class="products-section">
+            <div class="section-header">
+                <div class="results-info">
+                    <h2 class="section-title" id="sectionTitle">Fresh Recommendations</h2>
+                    <span class="results-count" id="resultsCount">Showing all items</span>
+                    <div class="active-filters" id="activeFilters"></div>
+                </div>
+                <div class="sort-wrapper">
+                    <span class="sort-label">Sort by:</span>
+                    <select class="sort-select" id="sortSelect" onchange="sortProducts()">
+                        <option value="newest">Newest First</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="popular">Most Popular</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="products-grid" id="productsGrid">
+                <!-- Products loaded here -->
+            </div>
+            
+            <div class="load-more-container" id="loadMoreContainer">
+                <button class="load-more-btn" id="loadMoreBtn" onclick="loadMore()">
+                    <span>Load More Items</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Mobile Filter Toggle -->
+    <button class="mobile-filter-toggle" id="mobileFilterToggle" onclick="toggleMobileFilters()">
+        <i class="fas fa-filter"></i>
+        <span>Filters</span>
+    </button>
+
+    <!-- Product Detail Modal -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <button class="modal-back" onclick="closeModal()">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back</span>
+            </button>
+            <button class="modal-close" onclick="closeModal()">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <div class="modal-body">
+                <div class="modal-image-section">
+                    <img src="" alt="" class="modal-image" id="modalImage">
+                    <div class="image-nav" id="imageNav">
+                        <div class="image-dot active"></div>
+                        <div class="image-dot"></div>
+                        <div class="image-dot"></div>
+                    </div>
+                </div>
+                
+                <div class="modal-info-section">
+                    <div class="modal-header">
+                        <span class="modal-condition" id="modalCondition">Used</span>
+                    </div>
+                    
+                    <div class="modal-price">
+                        <span id="modalPrice">KSh 15,000</span>
+                        <span class="negotiable">Negotiable</span>
+                    </div>
+                    
+                    <h1 class="modal-title" id="modalTitle">Product Title</h1>
+                    
+                    <div class="modal-meta">
+                        <span class="meta-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span id="modalLocation">Location</span>
+                        </span>
+                        <span class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span id="modalDate">Posted today</span>
+                        </span>
+                        <span class="meta-item">
+                            <i class="fas fa-eye"></i>
+                            <span id="modalViews">123 views</span>
+                        </span>
+                    </div>
+                    
+                    <p class="modal-description" id="modalDescription">
+                        Description goes here...
+                    </p>
+                    
+                    <div class="quick-actions">
+                        <button class="action-btn" onclick="toggleSaveCurrent()">
+                            <i class="far fa-heart"></i>
+                            <span id="saveText">Save Item</span>
+                        </button>
+                        <button class="action-btn" onclick="shareItem()">
+                            <i class="fas fa-share-alt"></i>
+                            <span>Share</span>
+                        </button>
+                        <button class="action-btn" onclick="reportItem()">
+                            <i class="fas fa-flag"></i>
+                            <span>Report</span>
+                        </button>
+                        <button class="action-btn" onclick="compareItem()">
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>Compare</span>
+                        </button>
+                    </div>
+                    
+                    <div class="seller-card">
+                        <div class="seller-card-header">
+                            <div class="seller-card-avatar" id="sellerAvatar">JD</div>
+                            <div class="seller-card-info">
+                                <h3 id="sellerName">
+                                    Seller Name
+                                    <i class="fas fa-check-circle verified-icon" title="Verified Seller"></i>
+                                </h3>
+                                <div class="seller-stats">
+                                    <span class="stat-item">
+                                        <i class="fas fa-star"></i>
+                                        <span id="sellerRating">4.8</span>
+                                    </span>
+                                    <span class="stat-item">
+                                        <i class="fas fa-shopping-bag"></i>
+                                        <span id="sellerSales">24 sold</span>
+                                    </span>
+                                    <span class="stat-item">
+                                        <i class="fas fa-clock"></i>
+                                        <span>Replies in 10 min</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-buttons">
+                            <a href="https://wa.me/254718397891" target="_blank" class="contact-btn btn-whatsapp">
+                                <i class="fab fa-whatsapp"></i>
+                                WhatsApp
+                            </a>
+                            <a href="mailto:globalventures809@gmail.com" class="contact-btn btn-email">
+                                <i class="fas fa-envelope"></i>
+                                Email
+                            </a>
+                            <a href="sms:0718397891" class="contact-btn btn-sms">
+                                <i class="fas fa-comment"></i>
+                                SMS
+                            </a>
+                            <a href="tel:0718397891" class="contact-btn btn-call">
+                                <i class="fas fa-phone"></i>
+                                Call
+                            </a>
+                        </div>
+                        
+                        <div class="safety-tips">
+                            <strong>
+                                <i class="fas fa-shield-alt"></i>
+                                Safety Tips
+                            </strong>
+                            <p>Meet in public places. Inspect item before payment. Never pay in advance.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="reviews-section">
+                        <div class="reviews-header">
+                            <h3>Reviews & Comments</h3>
+                            <span style="color: var(--gray);" id="reviewCount">0 reviews</span>
+                        </div>
+                        
+                        <div id="reviewsContainer"></div>
+                        
+                        <div class="add-review">
+                            <textarea class="review-input" id="reviewInput" placeholder="Ask a question or leave a review..."></textarea>
+                            <button class="btn-submit" onclick="submitReview()">Post</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comparison Bar -->
+    <div class="comparison-bar" id="comparisonBar">
+        <div class="comparison-items" id="comparisonItems"></div>
+        <div class="comparison-actions">
+            <button class="btn-primary" onclick="compareNow()">
+                <i class="fas fa-balance-scale"></i>
+                Compare Now
+            </button>
+            <button class="header-btn" onclick="clearComparison()" style="color: var(--dark);">
+                <i class="fas fa-times"></i>
+                Clear
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Notification</span>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="fab" onclick="openSellModal()" title="Sell Item">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <script>
+        // Enhanced Kenyan Location Data
+        const locationData = {
+            "Nairobi": {
+                "Westlands": ["Kangemi", "Kitisuru", "Parklands", "Highridge", "Spring Valley"],
+                "Dagoretti": ["Uthiru", "Waithaka", "Riruta", "Kawangware", "Mutuini"],
+                "Langata": ["Kibera", "Mugumo-ini", "Nyayo Highrise", "South C", "Nairobi West"],
+                "Kamukunji": ["Eastleigh North", "Eastleigh South", "Pumwani", "California", "Airbase"],
+                "Embakasi": ["Embakasi Central", "Embakasi East", "Embakasi North", "Embakasi South", "Embakasi West"],
+                "Ruaraka": ["Baba Dogo", "Dandora", "Korogocho", "Lucky Summer", "Mathare North"],
+                "Kasarani": ["Kasarani", "Mwiki", "Njiru", "Ruai", "Clay City"]
+            },
+            "Mombasa": {
+                "Mvita": ["Mji wa Kale", "Bondeni", "King'orani", "Makadara", "Tudor"],
+                "Nyali": ["Kongowea", "Kadzandani", "Ziwa la Ng'ombe", "Mkomani", "Frere Town"],
+                "Kisauni": ["Bamburi", "Shanzu", "Mtopanga", "Magogoni", "Mjambere"],
+                "Likoni": ["Mtongwe", "Shika Adabu", "Bofu", "Likoni", "Timbwani"],
+                "Changamwe": ["Changamwe", "Chaani", "Kipevu", "Miritini", "Port Reitz"]
+            },
+            "Kisumu": {
+                "Kisumu Central": ["Railways", "Kaloleni", "Shauri Moyo", "Market Milimani", "Kondele"],
+                "Kisumu East": ["Kajulu", "Kolwa East", "Kolwa Central", "Manyatta B", "Nyalenda"],
+                "Seme": ["North West Kisumu", "South West Kisumu", "Central Seme", "East Seme"],
+                "Nyando": ["Awasi", "Kabonyo", "Kobura", "Miwani", "Ombeyi"],
+                "Muhoroni": ["Chemelil", "Miwani", "Muhoroni", "Ombeyi", "Tamu"]
+            },
+            "Nakuru": {
+                "Nakuru Town East": ["Biashara", "Kivumbini", "Flamingo", "Menengai", "Nakuru East"],
+                "Nakuru Town West": ["Barut", "London", "Kapkures", "Rhoda", "Shaabab"],
+                "Njoro": ["Njoro", "Nessuit", "Mau Narok", "Lare", "Kihingo"],
+                "Molo": ["Molo", "Elburgon", "Mariashoni", "Turi", "Siokwet"],
+                "Naivasha": ["Naivasha East", "Naivasha West", "Hell's Gate", "Ol'Karia", "Lake View"]
+            },
+            "Kiambu": {
+                "Kiambu": ["Kiambu", "Ndumberi", "Ting'ang'a", "Riabai", "Township"],
+                "Kikuyu": ["Karai", "Sigona", "Kikuyu", "Nachu", "Kinoo"],
+                "Thika": ["Township", "Kamenu", "Ngoliba", "Gatuanyaga", "Witeithie"],
+                "Ruiru": ["Ruiru", "Gitothua", "Biashara", "Kahawa", "Wendani"],
+                "Limuru": ["Limuru Central", "Limuru East", "Ndeiya", "Ngecha", "Tigoni"]
+            },
+            "Kajiado": {
+                "Kajiado Central": ["Ildamat", "Oloosirkon", "Olooloitikosh", "Nkenye", "Purko"],
+                "Kajiado North": ["Ongata Rongai", "Nkaimurunya", "Oloolua", "Ngong", "Matasia"],
+                "Kajiado East": ["Imaroro", "Kajiado East", "Kenya", "Mashuru", "Dalalekutuk"],
+                "Kajiado West": ["Iloodokilani", "Magadi", "Namanga", "Rombo", "Kimana"]
+            },
+            "Machakos": {
+                "Machakos Town": ["Mumbuni", "Mua", "Kalama", "Mutituni", "Kola"],
+                "Kathiani": ["Lower Kaewa", "Upper Kaewa", "Iveti", "Mitaboni", "Kathiani"],
+                "Mavoko": ["Athi River", "Kinanie", "Muthwani", "Syokimau", "Katani"],
+                "Yatta": ["Ikombe", "Katangi", "Kithimani", "Matuu", "Ndalani"],
+                "Kangundo": ["Kangundo North", "Kangundo Central", "Kangundo East", "Kivaani", "Mwitasyano"]
+            },
+            "Kakamega": {
+                "Lurambi": ["Butsotso East", "Butsotso South", "Butsotso Central", "Mahiakalo", "Shirere"],
+                "Shinyalu": ["Isukha North", "Isukha Central", "Isukha South", "Isukha East", "Isukha West"],
+                "Navakholo": ["Bunyala West", "Bunyala East", "Navakholo", "Ingostse", "Esumeyia"],
+                "Mumias": ["Mumias Central", "Mumias North", "Mumias East", "Lubinu", "Malaha"],
+                "Butere": ["Butere", "Marama West", "Marama Central", "Marenyo", "Shianda"]
+            },
+            "Kisii": {
+                "Kitutu Chache": ["Bogusero", "Bogeka", "Nyakoe", "Bosoti", "Bogichora"],
+                "Bobasi": ["Masige West", "Masige East", "Bobasi Central", "Bobasi Bogetaorio", "Sameta"],
+                "South Mugirango": ["Etago", "Getenga", "Itumbe", "Mogonga", "Bogetenga"],
+                "Nyaribari Chache": ["Bobaracho", "Kiogoro", "Mosobeti", "Ibeno", "Masimba"],
+                "Bomachoge": ["Bomachoge Borabu", "Bomachoge Chache", "Boochi Borabu", "Majoge", "Machoge"]
+            },
+            "Meru": {
+                "Imenti North": ["Municipality", "Ntima East", "Ntima West", "Nyaki", "Thangatha"],
+                "Imenti South": ["Abogeta East", "Abogeta West", "Nkuene", "Mitunguu", "Igoji"],
+                "Igembe": ["Igembe South", "Igembe Central", "Igembe North", "Athiru Gaiti", "Akachiu"],
+                "Tigania": ["Tigania West", "Tigania East", "Akithi", "Karama", "Mbeu"],
+                "Buuri": ["Timau", "Kisima", "Kiirua", "Naari", "Ruiri"]
+            },
+            "Uasin Gishu": {
+                "Eldoret East": ["Kapsoya", "Kaptagat", "Ol'Lessos", "Tapsagoi", "Tulwet"],
+                "Eldoret West": ["Kipkenyo", "Kapsaos", "Kiplombe", "Soy", "Ziwa"],
+                "Turbo": ["Turbo", "Kamagut", "Ngechek", "Sugoi", "Kapsaret"],
+                "Moiben": ["Moiben", "Karuna", "Sergoit", "Kimumu", "Meibeki"],
+                "Ainabkoi": ["Kapsoya", "Kaptagat", "Ainabkoi", "Ol'Lessos", "Tapsagoi"]
+            },
+            "Nyeri": {
+                "Nyeri Town": ["Gatitu", "Kamakwa", "Kiganjo", "Ruring'u", "Skuta"],
+                "Tetu": ["Aguthi", "Gakarara", "Iriaini", "Karima", "Wamagana"],
+                "Kieni": ["Kieni East", "Kieni West", "Mweiga", "Naromoru", "Endarasha"],
+                "Mathira": ["Karatina", "Kirimukuyu", "Mathira East", "Ruguru", "Thunguma"],
+                "Othaya": ["Chinga", "Iria-ini", "Karima", "Mahiga", "Thuti"]
+            }
+        };
+
+        // Comprehensive Product Database - 100+ Items
+        const products = [
+            // ELECTRONICS & APPLIANCES (20 items)
+            {
+                id: 1,
+                title: "iPhone 14 Pro Max 256GB - Deep Purple",
+                price: 95000,
+                originalPrice: 145000,
+                condition: "like-new",
+                category: "phones",
+                county: "Nairobi",
+                constituency: "Westlands",
+                ward: "Parklands",
+                seller: "Tech World Kenya",
+                rating: 4.9,
+                reviews: 127,
+                image: "https://images.unsplash.com/photo-1678685888221-cda773a3dcdb?w=400",
+                description: "iPhone 14 Pro Max in excellent condition. Battery health 94%. Comes with original box, charger, and MagSafe case. Warranty remaining 3 months. No scratches or dents.",
+                features: ["5G", "256GB", "Face ID"],
+                verified: true,
+                negotiable: true,
+                views: 234
+            },
+            {
+                id: 2,
+                title: "Samsung 65 inch Neo QLED 4K Smart TV",
+                price: 85000,
+                originalPrice: 180000,
+                condition: "used",
+                category: "electronics",
+                county: "Mombasa",
+                constituency: "Nyali",
+                ward: "Kongowea",
+                seller: "Electronics Hub Msa",
+                rating: 4.7,
+                reviews: 45,
+                image: "https://images.unsplash.com/photo-1593784991095-a205069470b6?w=400",
+                description: "2021 Samsung Neo QLED TV. Perfect working condition. Smart features include Netflix, YouTube, Disney+. Remote included. Selling due to relocation.",
+                features: ["4K", "Smart TV", "HDR"],
+                verified: true,
+                negotiable: true,
+                views: 189
+            },
+            {
+                id: 3,
+                title: "MacBook Pro M1 13-inch 512GB SSD",
+                price: 95000,
+                originalPrice: 180000,
+                condition: "like-new",
+                category: "electronics",
+                county: "Nairobi",
+                constituency: "Westlands",
+                ward: "Spring Valley",
+                seller: "Apple Reseller KE",
+                rating: 4.8,
+                reviews: 89,
+                image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400",
+                description: "M1 MacBook Pro with 8GB RAM. Cycle count only 45. Space Gray. Includes original charger and box. Perfect for developers and designers.",
+                features: ["M1 Chip", "13-inch", "Retina"],
+                verified: true,
+                negotiable: false,
+                views: 312
+            },
+            {
+                id: 4,
+                title: "Sony PlayStation 5 Disc Edition + 3 Games",
+                price: 55000,
+                originalPrice: 75000,
+                condition: "used",
+                category: "electronics",
+                county: "Kiambu",
+                constituency: "Thika",
+                ward: "Township",
+                seller: "Gamer's Paradise",
+                rating: 4.9,
+                reviews: 67,
+                image: "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=400",
+                description: "PS5 Disc Edition with 2 controllers. Games: FIFA 24, Spider-Man 2, God of War Ragnarök. Original box included. 1 year old, well maintained.",
+                features: ["4K Gaming", "Ray Tracing", "SSD"],
+                verified: false,
+                negotiable: true,
+                views: 445
+            },
+            {
+                id: 5,
+                title: "LG 7kg Front Load Washing Machine",
+                price: 28000,
+                originalPrice: 55000,
+                condition: "used",
+                category: "home",
+                county: "Nakuru",
+                constituency: "Nakuru Town East",
+                ward: "Biashara",
+                seller: "Home Appliances Plus",
+                rating: 4.5,
+                reviews: 23,
+                image: "https://images.unsplash.com/photo-1626806775351-538068a21838?w=400",
+                description: "LG washing machine, 3 years old but working perfectly. Inverter direct drive motor. Energy efficient. Quick wash feature available.",
+                features: ["7kg", "Inverter", "Front Load"],
+                verified: false,
+                negotiable: true,
+                views: 156
+            },
+            {
+                id: 6,
+                title: "Samsung Galaxy S23 Ultra 512GB",
+                price: 78000,
+                originalPrice: 145000,
+                condition: "like-new",
+                category: "phones",
+                county: "Nairobi",
+                constituency: "Embakasi",
+                ward: "Embakasi Central",
+                seller: "Phone City Kenya",
+                rating: 4.8,
+                reviews: 234,
+                image: "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=400",
+                description: "Phantom Black S23 Ultra. 200MP camera. S Pen included. 6 months old with warranty. No scratches, always used with screen protector.",
+                features: ["5G", "512GB", "S Pen"],
+                verified: true,
+                negotiable: true,
+                views: 567
+            },
+            {
+                id: 7,
+                title: "HP Pavilion Gaming Laptop - RTX 3060",
+                price: 65000,
+                originalPrice: 120000,
+                condition: "used",
+                category: "electronics",
+                county: "Kisumu",
+                constituency: "Kisumu Central",
+                ward: "Kondele",
+                seller: "PC World Kisumu",
+                rating: 4.6,
+                reviews: 34,
+                image: "https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=400",
+                description: "Gaming laptop with RTX 3060, 16GB RAM, 512GB SSD. 144Hz display. Perfect for gaming and video editing. 1 year old.",
+                features: ["RTX 3060", "144Hz", "Gaming"],
+                verified: false,
+                negotiable: true,
+                views: 289
+            },
+            {
+                id: 8,
+                title: "Canon EOS 90D DSLR Camera + Lens Kit",
+                price: 85000,
+                originalPrice: 165000,
+                condition: "used",
+                category: "electronics",
+                county: "Nairobi",
+                constituency: "Westlands",
+                ward: "Highridge",
+                seller: "Camera House",
+                rating: 4.9,
+                reviews: 56,
+                image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400",
+                description: "Professional DSLR with 18-135mm lens. 32.5MP. 4K video. Includes bag, extra battery, and 64GB SD card. Shutter count: 5,000.",
+                features: ["32.5MP", "4K Video", "DSLR"],
+                verified: true,
+                negotiable: true,
+                views: 178
+            },
+            {
+                id: 9,
+                title: "13kg Gas Cylinder + Regulator + Pipe",
+                price: 4500,
+                originalPrice: 7500,
+                condition: "used",
+                category: "home",
+                county: "Machakos",
+                constituency: "Machakos Town",
+                ward: "Mumbuni",
+                seller: "Gas Solutions",
+                rating: 4.4,
+                reviews: 12,
+                image: "https://images.unsplash.com/photo-1585338107529-13afc5f02586?w=400",
+                description: "13kg gas cylinder with regulator and 2m pipe. Recently refilled. Safety certified. Quick sale, moving houses.",
+                features: ["13kg", "Complete Set", "Safe"],
+                verified: false,
+                negotiable: true,
+                views: 89
+            },
+            {
+                id: 10,
+                title: "Sony Home Theater System 5.1 Channel",
+                price: 18000,
+                originalPrice: 45000,
+                condition: "used",
+                category: "electronics",
+                county: "Kajiado",
+                constituency: "Kajiado North",
+                ward: "Ongata Rongai",
+                seller: "Entertainment Plus",
+                rating: 4.3,
+                reviews: 8,
+                image: "https://images.unsplash.com/photo-1545454675-3531b543be5d?w=400",
+                description: "Sony 5.1 surround sound system. Bluetooth, USB, FM radio. 1000W total output. Great for movies and music. All speakers working.",
+                features: ["5.1 Channel", "Bluetooth", "1000W"],
+                verified: false,
+                negotiable: true,
+                views: 134
+            },
+            {
+                id: 11,
+                title: "iPad Air 5th Gen 64GB WiFi - Blue",
+                price: 45000,
+                originalPrice: 85000,
+                condition: "like-new",
+                category: "electronics",
+                county: "Nairobi",
+                constituency: "Kasarani",
+                ward: "Kasarani",
+                seller: "iStore Kenya",
+                rating: 4.9,
+                reviews: 156,
+                image: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400",
+                description: "iPad Air with M1 chip. 4 months old. Apple Pencil compatible. Includes smart folio case. Perfect condition, no scratches.",
+                features: ["M1 Chip", "10.9-inch", "Touch ID"],
+                verified: true,
+                negotiable: false,
+                views: 234
+            },
+            {
+                id: 12,
+                title: "Samsung Double Door Fridge 500L",
+                price: 35000,
+                originalPrice: 85000,
+                condition: "used",
+                category: "home",
+                county: "Mombasa",
+                constituency: "Kisauni",
+                ward: "Bamburi",
+                seller: "Fridge World",
+                rating: 4.6,
+                reviews: 19,
+                image: "https://images.unsplash.com/photo-1571175443880-49e1d58b2c63?w=400",
+                description: "Samsung Twin Cooling Plus fridge. Frost free. Water dispenser. 2 years old but working perfectly. Moving abroad.",
+                features: ["500L", "Twin Cooling", "Dispenser"],
+                verified: false,
+                negotiable: true,
+                views: 167
+            },
+            {
+                id: 13,
+                title: "Xiaomi Redmi Note 12 Pro 8GB/256GB",
+                price: 22000,
+                originalPrice: 35000,
+                condition: "new",
+                category: "phones",
+                county: "Kakamega",
+                constituency: "Lurambi",
+                ward: "Shirere",
+                seller: "Mobile Hub",
+                rating: 4.5,
+                reviews: 45,
+                image: "https://images.unsplash.com/photo-1598327775666-6e1c70bca574?w=400",
+                description: "Brand new sealed in box. 108MP camera. 67W fast charging. 120Hz AMOLED display. 1 year warranty included.",
+                features: ["108MP", "120Hz", "5G"],
+                verified: false,
+                negotiable: false,
+                views: 312
+            },
+            {
+                id: 14,
+                title: "Dell 27 inch Monitor - 4K UHD",
+                price: 28000,
+                originalPrice: 55000,
+                condition: "used",
+                category: "electronics",
+                county: "Nairobi",
+                constituency: "Westlands",
+                ward: "Parklands",
+                seller: "Monitor World",
+                rating: 4.7,
+                reviews: 28,
+                image: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=400",
+                description: "Dell UltraSharp 4K monitor. IPS panel. USB-C hub. Height adjustable stand. Perfect for design work. 1 year old.",
+                features: ["4K", "27-inch", "USB-C"],
+                verified: false,
+                negotiable: true,
+                views: 145
+            },
+            {
+                id: 15,
+                title: "Microwave Oven - Samsung 32L",
+                price: 8500,
+                originalPrice: 18000,
+                condition: "used",
+                category: "home",
+                county: "Nakuru",
+                constituency: "Naivasha",
+                ward: "Naivasha East",
+                seller: "Kitchen Appliances",
+                rating: 4.4,
+                reviews: 15,
+                image: "https://images.unsplash.com/photo-1584269600519-112d071b35e6?w=400",
+                description: "Samsung microwave with grill function. 32L capacity. Digital display. Multiple cooking modes. Clean and working well.",
+                features: ["32L", "Grill", "Digital"],
+                verified: false,
+                negotiable: true,
+                views: 98
+            },
+            {
+                id: 16,
+                title: "Nintendo Switch OLED Model",
+                price: 28000,
+                originalPrice: 45000,
+                condition: "like-new",
+                category: "electronics",
+                county: "Kiambu",
+                constituency: "Ruiru",
+                ward: "Ruiru",
+                seller: "Game Center",
+                rating: 4.8,
+                reviews: 42,
+                image: "https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?w=400",
+                description: "Nintendo Switch OLED with Zelda: Tears of the Kingdom. 3 months old. Screen protector applied. Includes carrying case.",
+                features: ["OLED", "Portable", "Zelda"],
+                verified: false,
+                negotiable: true,
+                views: 267
+            },
+            {
+                id: 17,
+                title: "Robot Vacuum Cleaner - Xiaomi",
+                price: 18000,
+                originalPrice: 35000,
+                condition: "used",
+                category: "home",
+                county: "Nairobi",
+                constituency: "Langata",
+                ward: "South C",
+                seller: "Smart Home Kenya",
+                rating: 4.6,
+                reviews: 23,
+                image: "https://images.unsplash.com/photo-1518640467707-6811f4a6ab73?w=400",
+                description: "Xiaomi robot vacuum with mopping function. App controlled. Mapping technology. 6 months old. Works perfectly.",
+                features: ["Smart", "Mapping", "Mop"],
+                verified: false,
+                negotiable: true,
+                views: 156
+            },
+            {
+                id: 18,
+                title: "Air Fryer - Philips XL 6.2L",
+                price: 12000,
+                originalPrice: 25000,
+                condition: "used",
+                category: "home",
+                county: "Machakos",
+                constituency: "Mavoko",
+                ward: "Athi River",
+                seller: "Kitchen Plus",
+                rating: 4.7,
+                reviews: 31,
+                image: "https://images.unsplash.com/photo-1626147116986-4601771470a6?w=400",
+                description: "Philips Airfryer XL. Rapid Air technology. Digital touchscreen. Recipe book included. 8 months old, barely used.",
+                features: ["6.2L", "Digital", "Healthy"],
+                verified: false,
+                negotiable: true,
+                views: 189
+            },
+            {
+                id: 19,
+                title: "Google Pixel 7 Pro 128GB",
+                price: 48000,
+                originalPrice: 95000,
+                condition: "like-new",
+                category: "phones",
+                county: "Kisumu",
+                constituency: "Seme",
+                ward: "North West Kisumu",
+                seller: "Pixel Store",
+                rating: 4.8,
+                reviews: 34,
+                image: "https://images.unsplash.com/photo-1598327105666-5b89351aff23?w=400",
+                description: "Pixel 7 Pro in Obsidian. Best camera phone. 5 months old. Includes original case. Tensor G2 chip. Amazing photos.",
+                features: ["128GB", "Tensor G2", "Best Camera"],
+                verified: false,
+                negotiable: true,
+                views: 234
+            },
+            {
+                id: 20,
+                title: "Electric Kettle - Bosch 1.7L",
+                price: 3500,
+                originalPrice: 7500,
+                condition: "used",
+                category: "home",
+                county: "Nyeri",
+                constituency: "Nyeri Town",
+                ward: "Gatitu",
+                seller: "Bosch Dealer",
+                rating: 4.5,
+                reviews: 12,
+                image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=400",
+                description: "Bosch electric kettle. Stainless steel. Fast boiling. Auto shut-off. 1 year old. Excellent condition.",
+                features: ["1.7L", "Steel", "Fast"],
+                verified: false,
+                negotiable: true,
+                views: 67
+            },
+
+            // VEHICLES (15 items)
+            {
+                id: 21,
+                title: "Toyota Fielder 2015 - Very Clean",
+                price: 850000,
+                originalPrice: 1200000,
+                condition: "used",
+                category: "vehicles",
+                county: "Nairobi",
+                constituency: "Embakasi",
+                ward: "Embakasi Central",
+                seller: "AutoMax Dealers",
+                rating: 4.8,
+                reviews: 89,
+                image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=400",
+                description: "1500cc, 2WD. Well maintained with service history. New tires, new battery. Original paint. Viewing in Embakasi. Logbook ready.",
+                features: ["1500cc", "Auto", "Petrol"],
+                verified: true,
+                negotiable: true,
+                views: 567
+            },
+            {
+                id: 22,
+                title: "Honda Fit 2018 - Lady Driven",
+                price: 680000,
+                originalPrice: 950000,
+                condition: "used",
+                category: "vehicles",
+                county: "Kiambu",
+                constituency: "Kikuyu",
+                ward: "Kikuyu",
+                seller: "Jane Wanjiku",
+                rating: 4.9,
+                reviews: 12,
+                image: "https://images.unsplash.com/photo-1532581140115-ca3d8e1a9e25?w=400",
+                description: "1300cc, automatic. Lady driven since new. Full service history at Honda. Very clean interior. New tires all round. Urgent sale.",
+                features: ["1300cc", "Lady Driven", "Clean"],
+                verified: false,
+                negotiable: true,
+                views: 445
+            },
+            {
+                id: 23,
+                title: "Subaru Forester 2017 XT Turbo",
+                price: 1850000,
+                originalPrice: 2800000,
+                condition: "used",
+                category: "vehicles",
+                county: "Nairobi",
+                constituency: "Westlands",
+                ward: "Spring Valley",
+                seller: "Subaru Specialists",
+                rating: 4.7,
+                reviews: 45,
+                image: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=400",
+                description: "2000cc turbo, AWD. EyeSight technology. Leather seats. Sunroof. 80,000km genuine mileage. Service records available.",
+                features: ["Turbo", "AWD", "EyeSight"],
+                verified: true,
+                negotiable: true,
+                views: 389
+            },
+            {
+                id: 24,
+                title: "Toyota Vitz 2016 - First Owner",
+                price: 520000,
+                originalPrice: 750000,
+                condition: "used",
+                category: "vehicles",
+                county: "Mombasa",
+                constituency: "Changamwe",
+                ward: "Changamwe",
+                seller: "First Owner",
+                rating: 4.6,
+                reviews: 8,
+                image: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=400",
+                description: "1000cc, very economical. First owner since import. Original mileage 65,000km. Well maintained. Buy and drive condition.",
+                features: ["1000cc", "Economical", "Clean"],
+                verified: false,
+                negotiable: true,
+                views: 312
+            },
+            {
+                id: 25,
+                title: "Nissan X-Trail 2019 4WD",
+                price: 2100000,
+                originalPrice: 3200000,
+                condition: "used",
+                category: "vehicles",
+                county: "Nakuru",
+                constituency: "Nakuru Town West",
+                ward: "London",
+                seller: "Nakuru Motors",
+                rating: 4.8,
+                reviews: 23,
+                image: "https://images.unsplash.com/photo-1609521263047-f8f205293f24?w=400",
+                description: "2000cc, 4WD. 7 seater. 360 camera. ProPilot assist. 45,000km only. As good as new. Financing available.",
+                features: ["4WD", "7 Seater", "360 Cam"],
+                verified: true,
+                negotiable: true,
+                views: 278
+            },
+            {
+                id: 26,
+                title: "Bajaj Boxer Motorcycle 150cc",
+                price: 85000,
+                originalPrice: 140000,
+                condition: "used",
+                category: "vehicles",
+                county: "Kisumu",
+                constituency: "Kisumu East",
+                ward: "Kajulu",
+                seller: "Boda Boda Guy",
+                rating: 4.3,
+                reviews: 56,
+                image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400",
+                description: "Well maintained Boxer. New engine rebuild. Logbook available. Good for business. Test ride welcome.",
+                features: ["150cc", "Reliable", "Logbook"],
+                verified: false,
+                negotiable: true,
+                views: 189
+            },
+            {
+                id: 27,
+                title: "Toyota Land Cruiser Prado 2014",
+                price: 3200000,
+                originalPrice: 5500000,
+                condition: "used",
+                category: "vehicles",
+                county: "Nairobi",
+                constituency: "Kasarani",
+                ward: "Ruiru",
+                seller: "Prado Motors",
+                rating: 4.9,
+                reviews: 34,
+                image: "https://images.unsplash.com/photo-1563720223185-11003d516935?w=400",
+                description: "3000cc diesel. 7 seater. Sunroof. Leather seats. 95,000km. Full service history. Very clean. Buy and drive.",
+                features: ["3000cc", "Diesel", "7 Seater"],
+                verified: true,
+                negotiable: true,
+                views: 456
+            },
+            {
+                id: 28,
+                title: "Mazda Demio 2015 - SkyActiv",
+                price: 580000,
+                originalPrice: 850000,
+                condition: "used",
+                category: "vehicles",
+                county: "Machakos",
+                constituency: "Mavoko",
+                ward: "Syokimau",
+                seller: "Mazda Fan",
+                rating: 4.7,
+                reviews: 19,
+                image: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=400",
+                description: "1300cc SkyActiv technology. Very fuel efficient. Lady driven. 78,000km. Original paint. New tires.",
+                features: ["SkyActiv", "Fuel Saver", "Clean"],
+                verified: false,
+                negotiable: true,
+                views: 234
+            },
+            {
+                id: 29,
+                title: "Toyota Hiace Van 2016",
+                price: 1200000,
+                originalPrice: 1800000,
+                condition: "used",
+                category: "vehicles",
+                county: "Kajiado",
+                constituency: "Kajiado Central",
+                ward: "Ildamat",
+                seller: "Matatu Sacco",
+                rating: 4.5,
+                reviews: 67,
+                image: "https://images.unsplash.com/photo-1566008885218-90abf9200ddb?w=400",
+                description: "2800cc diesel. 14 seater. Well maintained for matatu business. All documents ready. Viewing in Kajiado.",
+                features: ["2800cc", "14 Seater", "Diesel"],
+                verified: false,
+                negotiable: true,
+                views: 312
+            },
+            {
+                id: 30,
+                title: "BMW X5 2017 xDrive40i",
+                price: 4500000,
+                originalPrice: 8500000,
+                condition: "used",
+                category: "vehicles",
+                county: "Nairobi",
+                constituency: "Westlands",
+                ward: "Parklands",
+                seller: "Luxury Motors",
+                rating: 4.9,
+                reviews: 12,
+                image: "https://images.unsplash.com/photo-1555215695-3004980adade?w=400",
+                description: "3000cc turbo petrol. M Sport package. Panoramic roof. Harman Kardon sound. 55,000km. Full BMW service history.",
+                features: ["Luxury", "M Sport", "Panoramic"],
+                verified: true,
+                negotiable: true,
+                views: 289
+            },
+            {
+                id: 31,
+                title: "Toyota RAV4 2018 Hybrid",
+                price: 1650000,
+                originalPrice: 2800000,
+                condition: "used",
+                category: "vehicles",
+                county: "Mombasa",
+                constituency: "Nyali",
+                ward: "Mkomani",
+                seller: "Hybrid Kenya",
+                rating: 4.8,
+                reviews: 28,
+                image: "https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?w=400",
+                description: "2500cc hybrid. Very fuel efficient (20km/l). AWD. 65,000km. All features working. Import documents available.",
+                features: ["Hybrid", "AWD", "Fuel Saver"],
+                verified: true,
+                negotiable: true,
+                views: 234
+            },
+            {
+                id: 32,
+                title: "Mercedes C200 2017 AMG Line",
+                price: 2800000,
+                originalPrice: 4500000,
+                condition: "used",
+                category: "vehicles",
+                county: "Nairobi",
+                constituency: "Langata",
+                ward: "Karen",
+                seller: "Mercedes Enthusiast",
+                rating: 4.8,
+                reviews: 15,
+                image: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=400",
+                description: "2000cc turbo. AMG styling. Leather seats. Burmester sound. 70,000km. Very clean. Lady driven.",
+                features: ["AMG", "Luxury", "Turbo"],
+                verified: false,
+                negotiable: true,
+                views: 198
+            },
+            {
+                id: 33,
+                title: "Toyota Probox 2015 - Ex-Japan",
+                price: 480000,
+                originalPrice: 650000,
+                condition: "used",
+                category: "vehicles",
+                county: "Kakamega",
+                constituency: "Mumias",
+                ward: "Mumias Central",
+                seller: "Business Man",
+                rating: 4.4,
+                reviews: 34,
+                image: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=400",
+                description: "1500cc. Perfect for business. Very spacious. Recently imported. Duty paid. Logbook processing.",
+                features: ["1500cc", "Spacious", "Business"],
+                verified: false,
+                negotiable: true,
+                views: 267
+            },
+            {
+                id: 34,
+                title: "Volkswagen Golf GTI 2018",
+                price: 1950000,
+                originalPrice: 3200000,
+                condition: "used",
+                category: "vehicles",
+                county: "Nairobi",
+                constituency: "Westlands",
+                ward: "Highridge",
+                seller: "VW Club Kenya",
+                rating: 4.9,
+                reviews: 42,
+                image: "https://images.unsplash.com/photo-1471444928139-48c5bf5163d8?w=400",
+                description: "2000cc turbo. 245hp. DSG gearbox. Sport seats. 60,000km. Well maintained. Very fast and fun.",
+                features: ["GTI", "Turbo", "Sport"],
+                verified: true,
+                negotiable: true,
+                views: 345
+            },
+            {
+                id: 35,
+                title: "Isuzu D-Max 2020 Double Cab",
+                price: 2800000,
+                originalPrice: 4200000,
+                condition: "used",
+                category: "vehicles",
+                county: "Uasin Gishu",
+                constituency: "Eldoret West",
+                ward: "Kipkenyo",
+                seller: "Farmers Choice",
+                rating: 4.7,
+                reviews: 23,
+                image: "https://images.unsplash.com/photo-1551830820-330a71b99659?w=400",
+                description: "3000cc turbo diesel. 4WD. Canopy included. 45,000km. Perfect for farm and business. Very clean.",
+                features: ["Double Cab", "4WD", "Diesel"],
+                verified: false,
+                negotiable: true,
+                views: 189
+            },
+
+            // FURNITURE (15 items)
+            {
+                id: 36,
+                title: "6-Seater Dining Table - Solid Mahogany",
+                price: 35000,
+                originalPrice: 75000,
+                condition: "used",
+                category: "furniture",
+                county: "Nairobi",
+                constituency: "Langata",
+                ward: "Karen",
+                seller: "Furniture Palace",
+                rating: 4.6,
+                reviews: 34,
+                image: "https://images.unsplash.com/photo-1577140917170-285929fb55b7?w=400",
+                description: "Solid mahogany dining set. 6 chairs with fabric cushions. 3 years old but excellent condition. Moving house sale.",
+                features: ["Solid Wood", "6 Seater", "Mahogany"],
+                verified: false,
+                negotiable: true,
+                views: 156
+            },
+            {
+                id: 37,
+                title: "L-Shaped Sofa - Leather",
+                price: 45000,
+                originalPrice: 95000,
+                condition: "used",
+                category: "furniture",
+                county: "Mombasa",
+                constituency: "Nyali",
+                ward: "Kongowea",
+                seller: "Coastal Furniture",
+                rating: 4.5,
+                reviews: 19,
+                image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400",
+                description: "Genuine leather L-shaped sofa. Brown color. 4 years old. Minor wear but very comfortable. Quick sale, relocating.",
+                features: ["Leather", "L-Shape", "Comfortable"],
+                verified: false,
+                negotiable: true,
+                views: 234
+            },
+            {
+                id: 38,
+                title: "King Size Bed + Mattress",
+                price: 28000,
+                originalPrice: 65000,
+                condition: "used",
+                category: "furniture",
+                county: "Kiambu",
+                constituency: "Thika",
+                ward: "Township",
+                seller: "Sleep Well",
+                rating: 4.4,
+                reviews: 12,
+                image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=400",
+                description: "King size bed frame with orthopedic mattress. 2 years old. Very clean, no stains. Moving to smaller house.",
+                features: ["King Size", "Orthopedic", "Clean"],
+                verified: false,
+                negotiable: true,
+                views: 178
+            },
+            {
+                id: 39,
+                title: "Wardrobe 3-Door - Mirror",
+                price: 18000,
+                originalPrice: 35000,
+                condition: "used",
+                category: "furniture",
+                county: "Nairobi",
+                constituency: "Kasarani",
+                ward: "Kasarani",
+                seller: "Home Organizer",
+                rating: 4.3,
+                reviews: 8,
+                image: "https://images.unsplash.com/photo-1558997519-83ea9252edf8?w=400",
+                description: "3-door wardrobe with mirror. Shelves and hanging space. 2 years old. Good condition. Dismantled for easy transport.",
+                features: ["3 Door", "Mirror", "Spacious"],
+                verified: false,
+                negotiable: true,
+                views: 134
+            },
+            {
+                id: 40,
+                title: "Office Desk + Ergonomic Chair",
+                price: 15000,
+                originalPrice: 32000,
+                condition: "used",
+                category: "furniture",
+                county: "Nairobi",
+                constituency: "Westlands",
+                ward: "Parklands",
+                seller: "Office Solutions",
+                rating: 4.7,
+                reviews: 45,
+                image: "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?w=400",
+                description: "Large office desk with drawers. Ergonomic office chair with lumbar support. 1 year old. Perfect for work from home.",
+                features: ["Ergonomic", "Spacious", "Office"],
+                verified: false,
+                negotiable: true,
+                views: 289
+            },
+            {
+                id: 41,
+                title: "TV Stand - Modern Design",
+                price: 8500,
+                originalPrice: 18000,
+                condition: "used",
+                category: "furniture",
+                county: "Kisumu",
+                constituency: "Kisumu Central",
+                ward: "Kaloleni",
+                seller: "Modern Living",
+                rating: 4.5,
+                reviews: 15,
+                image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400",
+                description: "Modern TV stand for up to 55 inch TV. Storage cabinets. Cable management. 1 year old. Very clean.",
+                features: ["Modern", "Storage", "55-inch"],
+                verified: false,
+                negotiable: true,
+                views: 98
+            },
+            {
+                id: 42,
+                title: "Bookshelf - 5 Tier Oak",
+                price: 12000,
+                originalPrice: 25000,
+                condition: "used",
+                category: "furniture",
+                county: "Nakuru",
+                constituency: "Nakuru Town East",
+                ward: "Biashara",
+                seller: "Book Lover",
+                rating: 4.6,
+                reviews: 7,
+                image: "https://images.unsplash.com/photo-1594620302200-9a762244a156?w=400",
+                description: "Oak bookshelf, 5 tiers. Adjustable shelves. 2m height. 1 year old. Perfect for home library or office.",
+                features: ["Oak", "5 Tier", "Adjustable"],
+                verified: false,
+                negotiable: true,
+                views: 87
+            },
+            {
+                id: 43,
+                title: "Coffee Table - Glass Top",
+                price: 6500,
+                originalPrice: 14000,
+                condition: "used",
+                category: "furniture",
+                county: "Machakos",
+                constituency: "Machakos Town",
+                ward: "Mumbuni",
+                seller: "Living Room Plus",
+                rating: 4.4,
+                reviews: 11,
+                image: "https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc?w=400",
+                description: "Tempered glass coffee table. Chrome legs. Modern design. 8 months old. No scratches on glass.",
+                features: ["Glass", "Modern", "Chrome"],
+                verified: false,
+                negotiable: true,
+                views: 76
+            },
+            {
+                id: 44,
+                title: "Shoe Rack - 5 Tier Bamboo",
+                price: 3500,
+                originalPrice: 7500,
+                condition: "new",
+                category: "furniture",
+                county: "Kajiado",
+                constituency: "Kajiado North",
+                ward: "Ongata Rongai",
+                seller: "Bamboo Living",
+                rating: 4.8,
+                reviews: 23,
+                image: "https://images.unsplash.com/photo-1558997519-83ea9252edf8?w=400",
+                description: "Brand new bamboo shoe rack. 5 tiers, holds 20 pairs. Eco-friendly material. Easy assembly. Never used.",
+                features: ["Bamboo", "5 Tier", "Eco"],
+                verified: false,
+                negotiable: false,
+                views: 145
+            },
+            {
+                id: 45,
+                title: "Study Table for Kids",
+                price: 5500,
+                originalPrice: 12000,
+                condition: "used",
+                category: "furniture",
+                county: "Nairobi",
+                constituency: "Embakasi",
+                ward: "Embakasi East",
+                seller: "Parent",
+                rating: 4.5,
+                reviews: 9,
+                image: "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?w=400",
+                description: "Kids study table with chair. Adjustable height. Storage drawer. 2 years old. Good condition. Child outgrown it.",
+                features: ["Kids", "Adjustable", "Study"],
+                verified: false,
+                negotiable: true,
+                views: 112
+            },
+            {
+                id: 46,
+                title: "Chest of Drawers - 4 Drawer",
+                price: 15000,
+                originalPrice: 28000,
+                condition: "used",
+                category: "furniture",
+                county: "Mombasa",
+                constituency: "Kisauni",
+                ward: "Bamburi",
+                seller: "Bedroom Store",
+                rating: 4.4,
+                reviews: 14,
+                image: "https://images.unsplash.com/photo-1558997519-83ea9252edf8?w=400",
+                description: "4-drawer chest. Pine wood. Smooth gliding drawers. 3 years old. Minor scratches. Very spacious.",
+                features: ["4 Drawer", "Pine", "Spacious"],
+                verified: false,
+                negotiable: true,
+                views: 98
+            },
+            {
+                id: 47,
+                title: "Dining Chairs - Set of 4",
+                price: 12000,
+                originalPrice: 24000,
+                condition: "used",
+                category: "furniture",
+                county: "Kisumu",
+                constituency: "Seme",
+                ward: "Central Seme",
+                seller: "Chair World",
+                rating: 4.3,
+                reviews: 6,
+                image: "https://images.unsplash.com/photo-1577140917170-285929fb55b7?w=400",
+                description: "Set of 4 dining chairs. Cushioned seats. Wooden frame. 2 years old. Comfortable and sturdy.",
+                features: ["Set of 4", "Cushioned", "Wood"],
+                verified: false,
+                negotiable: true,
+                views: 87
+            },
+            {
+                id: 48,
+                title: "Sideboard - Antique Style",
+                price: 22000,
+                originalPrice: 45000,
+                condition: "used",
+                category: "furniture",
+                county: "Nairobi",
+                constituency: "Langata",
+                ward: "Karen",
+                seller: "Antique Dealer",
+                rating: 4.7,
+                reviews: 18,
+                image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400",
+                description: "Antique style sideboard. 2 doors, 3 drawers. Carved details. 5 years old but well maintained. Unique piece.",
+                features: ["Antique", "Carved", "Unique"],
+                verified: false,
+                negotiable: true,
+                views: 156
+            },
+            {
+                id: 49,
+                title: "Bean Bag - XL Size",
+                price: 4500,
+                originalPrice: 9500,
+                condition: "used",
+                category: "furniture",
+                county: "Kiambu",
+                constituency: "Ruiru",
+                ward: "Ruiru",
+                seller: "Comfort Zone",
+                rating: 4.6,
+                reviews: 22,
+                image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400",
+                description: "XL bean bag chair. Black color. Filled with beans. Very comfortable. 1 year old. Cover washable.",
+                features: ["XL", "Comfortable", "Washable"],
+                verified: false,
+                negotiable: true,
+                views: 134
+            },
+            {
+                id: 50,
+                title: "Nightstand - Pair (2 pieces)",
+                price: 8000,
+                originalPrice: 16000,
+                condition: "used",
+                category: "furniture",
+                county: "Nakuru",
+                constituency: "Naivasha",
+                ward: "Naivasha West",
+                seller: "Bedroom Essentials",
+                rating: 4.5,
+                reviews: 10,
+                image: "https://images.unsplash.com/photo-1558997519-83ea9252edf8?w=400",
+                description: "Matching pair of nightstands. Drawer + shelf. White color. 2 years old. Perfect for master bedroom.",
+                features: ["Pair", "White", "Matching"],
+                verified: false,
+                negotiable: true,
+                views: 89
+            },
+
+            // FASHION & CLOTHING (15 items)
+            {
+                id: 51,
+                title: "Men's Leather Jacket - Genuine Leather",
+                price: 4500,
+                originalPrice: 12000,
+                condition: "like-new",
+                category: "fashion",
+                county: "Nairobi",
+                constituency: "Westlands",
+                ward: "Parklands",
+                seller: "Fashion Hub",
+                rating: 4.7,
+                reviews: 34,
+                image: "https://images.unsplash.com/photo-1551028919-ac76c9028d1e?w=400",
+                description: "Genuine leather jacket. Black color. Size L. Worn twice only. Imported quality. Too big for me.",
+                features: ["Leather", "Size L", "Black"],
+                verified: false,
+                negotiable: true,
+                views: 234
+            },
+            {
+                id: 52,
+                title: "Nike Air Force 1 - Size 9",
+                price: 3500,
+                originalPrice: 8500,
+                condition: "used",
+                category: "fashion",
+                county: "Mombasa",
+                constituency: "Mvita",
+                ward: "Mji wa Kale",
+                seller: "Sneaker Head",
+                rating: 4.5,
+                reviews: 56,
+                image: "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=400",
+                description: "Original Nike Air Force 1. White color. Size 9 UK. 6 months old but clean. Original box included.",
+                features: ["Nike", "Size 9", "Original"],
+                verified: false,
+                negotiable: true,
+                views: 312
+            },
+            {
+                id: 53,
+                title: "Wedding Dress - White Gown",
+                price: 15000,
+                originalPrice: 45000,
+                condition: "used",
+                category: "fashion",
+                county: "Nairobi",
+                constituency: "Langata",
+                ward: "Karen",
+                seller: "Bride to Be",
+                rating: 4.8,
+                reviews: 12,
+                image: "https://images.unsplash.com/photo-1594552072238-b8a33785b261?w=400",
+                description: "Beautiful white wedding gown. Size 10. Worn once for 6 hours. Dry cleaned. Veil included. Lace details.",
+                features: ["Wedding", "Size 10", "White"],
+                verified: false,
+                negotiable: true,
+                views: 189
+            },
+            {
+                id: 54,
+                title: "Designer Suit - 3 Piece",
+                price: 8500,
+                originalPrice: 25000,
+                condition: "like-new",
+                category: "fashion",
+                county: "Kiambu",
+                constituency: "Thika",
+                ward: "Township",
+                seller: "Gentleman's Wear",
+                rating: 4.6,
+                reviews: 8,
+                image: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=400",
+                description: "Navy blue 3-piece suit. Jacket, trousers, waistcoat. Size 42. Worn once for interview. Perfect condition.",
+                features: ["3 Piece", "Navy", "Size 42"],
+                verified: false,
+                negotiable: true,
+                views: 145
+            },
+            {
+                id: 55,
+                title: "Kitenge Dress - African Print",
+                price: 2500,
+                originalPrice: 5500,
+                condition: "new",
+                category: "fashion",
+                county: "Kisumu",
+                constituency: "Kisumu Central",
+                ward: "Kaloleni",
+                seller: "African Fashion",
+                rating: 4.9,
+                reviews: 45,
+                image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400",
+                description: "Beautiful kitenge dress. Custom made but wrong size. Size M. Never worn. Vibrant colors.",
+                features: ["Kitenge", "Size M", "African"],
+                verified: false,
+                negotiable: false,
+                views: 267
+            },
+            {
+                id: 56,
+                title: "Ray-Ban Sunglasses - Original",
+                price: 4500,
+                originalPrice: 12000,
+                condition: "used",
+                category: "fashion",
+                county: "Nairobi",
+                constituency: "Westlands",
+                ward: "Highridge",
+                seller: "Optical Center",
+                rating: 4.7,
+                reviews: 23,
+                image: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400",
+                description: "Original Ray-Ban Aviator. RB3025 model. Gold frame, brown gradient lens. Minor scratches. Case included.",
+                features: ["Ray-Ban", "Aviator", "Original"],
+                verified: true,
+                negotiable: true,
+                views: 178
+            },
+            {
+                id: 57,
+                title: "School Uniform - Secondary (Full Set)",
+                price: 3500,
+                originalPrice: 7500,
+                condition: "used",
+                category: "fashion",
+                county: "Machakos",
+                constituency: "Machakos Town",
+                ward: "Mumbuni",
+                seller: "School Parent",
+                rating: 4.4,
+                reviews: 15,
+                image: "https://images.unsplash.com/photo-1627435601361-ec25f5b1d0e5?w=400",
+                description: "Complete secondary school uniform. 2 shirts, 2 trousers, 1 sweater, 1 tie. Size 32. Good condition. Child finished school.",
+                features: ["Uniform", "Complete", "Size 32"],
+                verified: false,
+                negotiable: true,
+                views: 134
+            },
+            {
+                id: 58,
+                title: "Handbag - Michael Kors",
+                price: 6500,
+                originalPrice: 18000,
+                condition: "used",
+                category: "fashion",
+                county: "Nakuru",
+                constituency: "Nakuru Town East",
+                ward: "Biashara",
+                seller: "Fashionista",
+                rating: 4.6,
+                reviews: 19,
+                image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400",
+                description: "Authentic Michael Kors handbag. Brown leather. 1 year old. Minor wear. Dust bag included. Original price was $150.",
+                features: ["Michael Kors", "Leather", "Authentic"],
+                verified: false,
+                negotiable: true,
+                views: 156
+            },
+            {
+                id: 59,
+                title: "Sports Shoes - Adidas Running",
+                price: 2800,
+                originalPrice: 6500,
+                condition: "used",
+                category: "fashion",
+                county: "Nairobi",
+                constituency: "Kasarani",
+                ward: "Kasarani",
+                seller: "Runner",
+                rating: 4.3,
+                reviews: 11,
+                image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400",
+                description: "Adidas running shoes. Size 8. Good for jogging. 8 months old. Still has good tread. Cleaning needed.",
+                features: ["Adidas", "Running", "Size 8"],
+                verified: false,
+                negotiable: true,
+                views: 98
+            },
+            {
+                id: 60,
+                title: "Winter Jacket - North Face",
+                price: 5500,
+                originalPrice: 15000,
+                condition: "used",
+                category: "fashion",
+                county: "Kajiado",
+                constituency: "Kajiado North",
+                ward: "Ngong",
+                seller: "Traveler",
+                rating: 4.7,
+                reviews: 7,
+                image: "https://images.unsplash.com/photo-1544923246-77307dd628b9?w=400",
+                description: "North Face down jacket. Very warm. Black color. Size M. Worn for one trip to Europe. Like new.",
+                features: ["North Face", "Warm", "Size M"],
+                verified: false,
+                negotiable: true,
+                views: 87
+            },
+            {
+                id: 61,
+                title: "Traditional Maasai Shuka",
+                price: 1500,
+                originalPrice: 3000,
+                condition: "new",
+                category: "fashion",
+                county: "Kajiado",
+                constituency: "Kajiado Central",
+                ward: "Ildamat",
+                seller: "Maasai Market",
+                rating: 4.8,
+                reviews: 67,
+                image: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=400",
+                description: "Authentic Maasai shuka. Red checked pattern. Can be used as blanket or wrap. Brand new from local weavers.",
+                features: ["Maasai", "Authentic", "Red"],
+                verified: false,
+                negotiable: false,
+                views: 234
+            },
+            {
+                id: 62,
+                title: "Baby Clothes - Bundle (0-6 months)",
+                price: 3500,
+                originalPrice: 8500,
+                condition: "used",
+                category: "fashion",
+                county: "Kiambu",
+                constituency: "Kikuyu",
+                ward: "Kikuyu",
+                seller: "New Mom",
+                rating: 4.9,
+                reviews: 28,
+                image: "https://images.unsplash.com/photo-1522771930-78848dc92939?w=400",
+                description: "Bundle of baby clothes. 20+ items. All sizes 0-6 months. Mix of onesies, dresses, socks. All washed and clean.",
+                features: ["Baby", "Bundle", "0-6 months"],
+                verified: false,
+                negotiable: true,
+                views: 189
+            },
+            {
+                id: 63,
+                title: "Wrist Watch - Casio G-Shock",
+                price: 4500,
+                originalPrice: 9500,
+                condition: "used",
+                category: "fashion",
+                county: "Nairobi",
+                constituency: "Embakasi",
+                ward: "Embakasi Central",
+                seller: "Watch Guy",
+                rating: 4.6,
+                reviews: 34,
+                image: "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=400",
+                description: "Casio G-Shock GA-2100. Black color. 1 year old. All functions working. Original box. Water resistant.",
+                features: ["G-Shock", "Black", "Water Resist"],
+                verified: false,
+                negotiable: true,
+                views: 145
+            },
+            {
+                id: 64,
+                title: "Graduation Gown - University",
+                price: 2500,
+                originalPrice: 5500,
+                condition: "used",
+                category: "fashion",
+                county: "Nairobi",
+                constituency: "Kasarani",
+                ward: "Kasarani",
+                seller: "Graduate",
+                rating: 4.5,
+                reviews: 12,
+                image: "https://images.unsplash.com/photo-1627556592933-ffe99c1cd9eb?w=400",
+                description: "University graduation gown. Black with faculty colors. Size L. Worn once. Clean and pressed. Hood included.",
+                features: ["Graduation", "University", "Size L"],
+                verified: false,
+                negotiable: true,
+                views: 112
+            },
+            {
+                id: 65,
+                title: "Leather Belt - Genuine",
+                price: 1200,
+                originalPrice: 2800,
+                condition: "new",
+                category: "fashion",
+                county: "Mombasa",
+                constituency: "Kisauni",
+                ward: "Bamburi",
+                seller: "Leather Works",
+                rating: 4.4,
+                reviews: 8,
+                image: "https://images.unsplash.com/photo-1624222247344-550fb60583dc?w=400",
+                description: "Genuine leather belt. Brown color. Size 34-36. Reversible (black/brown). Brand new. Quality buckle.",
+                features: ["Leather", "Reversible", "Size 34-36"],
+                verified: false,
+                negotiable: false,
+                views: 76
+            },
+
+            // PROPERTY (10 items)
+            {
+                id: 66,
+                title: "1 Bedroom Apartment - Kilimani",
+                price: 45000,
+                originalPrice: 0,
+                condition: "new",
+                category: "property",
+                county: "Nairobi",
+                constituency: "Dagoretti",
+                ward: "Kilimani",
+                seller: "Prime Properties",
+                rating: 4.8,
+                reviews: 45,
+                image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400",
+                description: "Modern 1 bedroom apartment in Kilimani. Swimming pool, gym, parking. Security 24/7. Water and WiFi included. Available immediately.",
+                features: ["1 Bed", "Furnished", "Pool"],
+                verified: true,
+                negotiable: true,
+                views: 567,
+                propertyType: "rent"
+            },
+            {
+                id: 67,
+                title: "3 Bedroom House - Ongata Rongai",
+                price: 35000,
+                originalPrice: 0,
+                condition: "used",
+                category: "property",
+                county: "Kajiado",
+                constituency: "Kajiado North",
+                ward: "Ongata Rongai",
+                seller: "Rongai Homes",
+                rating: 4.6,
+                reviews: 23,
+                image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=400",
+                description: "Spacious 3 bedroom house in Rongai. Own compound, parking for 2 cars. Water tank. Near tarmac road. Family friendly.",
+                features: ["3 Bed", "Compound", "Parking"],
+                verified: false,
+                negotiable: true,
+                views: 312,
+                propertyType: "rent"
+            },
+            {
+                id: 68,
+                title: "Shop/Store - Nairobi CBD",
+                price: 65000,
+                originalPrice: 0,
+                condition: "used",
+                category: "property",
+                county: "Nairobi",
+                constituency: "Kamukunji",
+                ward: "Makadara",
+                seller: "Commercial Properties",
+                rating: 4.5,
+                reviews: 12,
+                image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400",
+                description: "Ground floor shop in busy CBD location. High foot traffic. 400 sq ft. Previous tenant was clothing store. Ready for business.",
+                features: ["400 sqft", "CBD", "Ground Floor"],
+                verified: true,
+                negotiable: true,
+                views: 234,
+                propertyType: "rent"
+            },
+            {
+                id: 69,
+                title: "Land 1/4 Acre - Nakuru",
+                price: 1500000,
+                originalPrice: 2500000,
+                condition: "new",
+                category: "property",
+                county: "Nakuru",
+                constituency: "Njoro",
+                ward: "Njoro",
+                seller: "Land Seller",
+                rating: 4.7,
+                reviews: 34,
+                image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=400",
+                description: "Prime 1/4 acre land in Njoro. Ready title deed. Near Egerton University. Good for residential or farming. Water and electricity nearby.",
+                features: ["1/4 Acre", "Titled", "Prime"],
+                verified: false,
+                negotiable: true,
+                views: 445,
+                propertyType: "sale"
+            },
+            {
+                id: 70,
+                title: "Bedsitter - Mombasa Nyali",
+                price: 12000,
+                originalPrice: 0,
+                condition: "used",
+                category: "property",
+                county: "Mombasa",
+                constituency: "Nyali",
+                ward: "Mkomani",
+                seller: "Coastal Homes",
+                rating: 4.4,
+                reviews: 19,
+                image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=400",
+                description: "Clean bedsitter in Nyali. Near City Mall. Security, water included. Ideal for single person. Available 1st of next month.",
+                features: ["Bedsitter", "Nyali", "Secure"],
+                verified: false,
+                negotiable: true,
+                views: 189,
+                propertyType: "rent"
+            },
+            {
+                id: 71,
+                title: "Office Space - Westlands",
+                price: 85000,
+                originalPrice: 0,
+                condition: "new",
+                category: "property",
+                county: "Nairobi",
+                constituency: "Westlands",
+                ward: "Parklands",
+                seller: "Office Solutions",
+                rating: 4.8,
+                reviews: 28,
+                image: "https://images.unsplash.com/photo-1497366216548-37526070297c?w=400",
+                description: "Modern office space in Westlands. 800 sq ft. Meeting room, kitchenette, reception. Lift and parking. Ideal for startup.",
+                features: ["800 sqft", "Office", "Westlands"],
+                verified: true,
+                negotiable: true,
+                views: 267,
+                propertyType: "rent"
+            },
+            {
+                id: 72,
+                title: "2 Bedroom Apartment - Kisumu",
+                price: 25000,
+                originalPrice: 0,
+                condition: "used",
+                category: "property",
+                county: "Kisumu",
+                constituency: "Kisumu Central",
+                ward: "Milimani",
+                seller: "Lake Homes",
+                rating: 4.5,
+                reviews: 15,
+                image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=400",
+                description: "2 bedroom apartment near Lake Victoria. 24hr security, parking. Near schools and hospitals. Quiet neighborhood.",
+                features: ["2 Bed", "Lake View", "Secure"],
+                verified: false,
+                negotiable: true,
+                views: 156,
+                propertyType: "rent"
+            },
+            {
+                id: 73,
+                title: "Warehouse - Industrial Area",
+                price: 120000,
+                originalPrice: 0,
+                condition: "used",
+                category: "property",
+                county: "Nairobi",
+                constituency: "Embakasi",
+                ward: "Embakasi Central",
+                seller: "Industrial Properties",
+                rating: 4.6,
+                reviews: 8,
+                image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=400",
+                description: "5000 sq ft warehouse in Industrial Area. 3 phase power, loading bay, office space. Good access for trucks. Immediate occupation.",
+                features: ["5000 sqft", "Warehouse", "Industrial"],
+                verified: true,
+                negotiable: true,
+                views: 134,
+                propertyType: "rent"
+            },
+            {
+                id: 74,
+                title: "1/8 Acre Plot - Thika",
+                price: 850000,
+                originalPrice: 1200000,
+                condition: "new",
+                category: "property",
+                county: "Kiambu",
+                constituency: "Thika",
+                ward: "Township",
+                seller: "Thika Plots",
+                rating: 4.7,
+                reviews: 23,
+                image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=400",
+                description: "1/8 acre plot in Thika near Del Monte. Controlled development area. Ready title. 5 minutes from Thika Road. Good investment.",
+                features: ["1/8 Acre", "Thika", "Titled"],
+                verified: false,
+                negotiable: true,
+                views: 289,
+                propertyType: "sale"
+            },
+            {
+                id: 75,
+                title: "Hostel Bed - University Area",
+                price: 4500,
+                originalPrice: 0,
+                condition: "used",
+                category: "property",
+                county: "Nairobi",
+                constituency: "Kasarani",
+                ward: "Kasarani",
+                seller: "Student Hostels",
+                rating: 4.3,
+                reviews: 45,
+                image: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?w=400",
+                description: "Hostel bed near USIU. Shared room, WiFi, study area, hot shower. Meals available. Secure for students. Next to university.",
+                features: ["Hostel", "Student", "WiFi"],
+                verified: false,
+                negotiable: true,
+                views: 312,
+                propertyType: "rent"
+            },
+
+            // SPORTS & OUTDOORS (10 items)
+            {
+                id: 76,
+                title: "Treadmill - Electric Foldable",
+                price: 35000,
+                originalPrice: 75000,
+                condition: "used",
+                category: "sports",
+                county: "Nairobi",
+                constituency: "Langata",
+                ward: "Karen",
+                seller: "Fitness First",
+                rating: 4.6,
+                reviews: 34,
+                image: "https://images.unsplash.com/photo-1576678927484-cc907957088c?w=400",
+                description: "Electric treadmill, foldable for storage. 12 programs, heart rate monitor. 2 years old but rarely used. Working perfectly.",
+                features: ["Electric", "Foldable", "Programs"],
+                verified: false,
+                negotiable: true,
+                views: 234
+            },
+            {
+                id: 77,
+                title: "Mountain Bike - Trek 29er",
+                price: 28000,
+                originalPrice: 65000,
+                condition: "used",
+                category: "sports",
+                county: "Nakuru",
+                constituency: "Nakuru Town East",
+                ward: "Biashara",
+                seller: "Cyclist",
+                rating: 4.8,
+                reviews: 12,
+                image: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=400",
+                description: "Trek Marlin 7, 29 inch wheels. Hydraulic brakes, 18 speed. 1 year old. Good for trails and road. Size L frame.",
+                features: ["Trek", "29-inch", "Hydraulic"],
+                verified: false,
+                negotiable: true,
+                views: 189
+            },
+            {
+                id: 78,
+                title: "Golf Clubs - Full Set",
+                price: 45000,
+                originalPrice: 120000,
+                condition: "used",
+                category: "sports",
+                county: "Kiambu",
+                constituency: "Limuru",
+                ward: "Tigoni",
+                seller: "Golf Pro",
+                rating: 4.7,
+                reviews: 8,
+                image: "https://images.unsplash.com/photo-1535131749006-b7f58c99034b?w=400",
+                description: "Complete golf set - driver, woods, irons, putter. TaylorMade brand. Bag included. 3 years old but well maintained. Right handed.",
+                features: ["Full Set", "TaylorMade", "Right Hand"],
+                verified: false,
+                negotiable: true,
+                views: 134
+            },
+            {
+                id: 79,
+                title: "Camping Tent - 4 Person",
+                price: 8500,
+                originalPrice: 18000,
+                condition: "used",
+                category: "sports",
+                county: "Nairobi",
+                constituency: "Westlands",
+                ward: "Spring Valley",
+                seller: "Outdoor Kenya",
+                rating: 4.5,
+                reviews: 23,
+                image: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=400",
+                description: "4-person dome tent. Waterproof, easy setup. Used twice for camping. All poles and stakes included. Good condition.",
+                features: ["4 Person", "Waterproof", "Easy Setup"],
+                verified: false,
+                negotiable: true,
+                views: 156
+            },
+            {
+                id: 80,
+                title: "Football Boots - Nike Mercurial",
+                price: 3500,
+                originalPrice: 9500,
+                condition: "used",
+                category: "sports",
+                county: "Mombasa",
+                constituency: "Kisauni",
+                ward: "Bamburi",
+                seller: "Footballer",
+                rating: 4.4,
+                reviews: 15,
+                image: "https://images.unsplash.com/photo-1511886929837-354d827aae26?w=400",
+                description: "Nike Mercurial football boots. Size 10. FG studs for grass. 6 months old. Good grip. Cleaning needed.",
+                features: ["Nike", "Size 10", "FG Studs"],
+                verified: false,
+                negotiable: true,
+                views: 112
+            },
+            {
+                id: 81,
+                title: "Gym Weights - Dumbbell Set 20kg",
+                price: 5500,
+                originalPrice: 12000,
+                condition: "used",
+                category: "sports",
+                county: "Kajiado",
+                constituency: "Kajiado North",
+                ward: "Ongata Rongai",
+                seller: "Home Gym",
+                rating: 4.6,
+                reviews: 19,
+                image: "https://images.unsplash.com/photo-1638536532686-d610adfc8e5c?w=400",
+                description: "Adjustable dumbbell set up to 20kg. Cast iron plates. 1 year old. Perfect for home workouts. Rack included.",
+                features: ["20kg", "Adjustable", "Iron"],
+                verified: false,
+                negotiable: true,
+                views: 178
+            },
+            {
+                id: 82,
+                title: "Fishing Rod and Reel Combo",
+                price: 4500,
+                originalPrice: 9500,
+                condition: "used",
+                category: "sports",
+                county: "Kisumu",
+                constituency: "Seme",
+                ward: "North West Kisumu",
+                seller: "Fisherman",
+                rating: 4.3,
+                reviews: 7,
+                image: "https://images.unsplash.com/photo-1516967124798-10656f7dca28?w=400",
+                description: "Spinning rod and reel combo. 7 feet, medium action. Good for lake fishing. Line included. Used few times.",
+                features: ["7 Feet", "Spinning", "Lake"],
+                verified: false,
+                negotiable: true,
+                views: 98
+            },
+            {
+                id: 83,
+                title: "Basketball Hoop - Portable",
+                price: 12000,
+                originalPrice: 25000,
+                condition: "used",
+                category: "sports",
+                county: "Nairobi",
+                constituency: "Embakasi",
+                ward: "Embakasi East",
+                seller: "Sports Center",
+                rating: 4.5,
+                reviews: 11,
+                image: "https://images.unsplash.com/photo-1546519638-68e109498ffc?w=400",
+                description: "Portable basketball hoop with wheels. Adjustable height. Base fills with water/sand. 2 years old. Good for driveway.",
+                features: ["Portable", "Adjustable", "Wheels"],
+                verified: false,
+                negotiable: true,
+                views: 145
+            },
+            {
+                id: 84,
+                title: "Yoga Mat - Premium",
+                price: 1500,
+                originalPrice: 3500,
+                condition: "new",
+                category: "sports",
+                county: "Nairobi",
+                constituency: "Westlands",
+                ward: "Parklands",
+                seller: "Yoga Studio",
+                rating: 4.8,
+                reviews: 34,
+                image: "https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?w=400",
+                description: "Premium TPE yoga mat. 6mm thick, non-slip. Purple color. Eco-friendly. Never used. Carrying strap included.",
+                features: ["Premium", "6mm", "Eco"],
+                verified: false,
+                negotiable: false,
+                views: 87
+            },
+            {
+                id: 85,
+                title: "Tennis Racket - Wilson",
+                price: 4500,
+                originalPrice: 9500,
+                condition: "used",
+                category: "sports",
+                county: "Machakos",
+                constituency: "Mavoko",
+                ward: "Athi River",
+                seller: "Tennis Club",
+                rating: 4.6,
+                reviews: 8,
+                image: "https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?w=400",
+                description: "Wilson tennis racket. Grip size 3. Strung with synthetic gut. 1 year old. Good condition. Cover included.",
+                features: ["Wilson", "Grip 3", "Strung"],
+                verified: false,
+                negotiable: true,
+                views: 76
+            },
+
+            // JOBS & SERVICES (5 items)
+            {
+                id: 86,
+                title: "House Help / Maid - Full Time",
+                price: 8000,
+                originalPrice: 0,
+                condition: "new",
+                category: "jobs",
+                county: "Nairobi",
+                constituency: "Langata",
+                ward: "Karen",
+                seller: "Employment Agency",
+                rating: 4.7,
+                reviews: 56,
+                image: "https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=400",
+                description: "Experienced house help available. 5 years experience. Can cook, clean, care for children. References available. Live-in preferred.",
+                features: ["Experienced", "Cooking", "Child Care"],
+                verified: true,
+                negotiable: true,
+                views: 445,
+                jobType: "service"
+            },
+            {
+                id: 87,
+                title: "Math Tutor - Home Lessons",
+                price: 1500,
+                originalPrice: 0,
+                condition: "new",
+                category: "jobs",
+                county: "Kiambu",
+                constituency: "Thika",
+                ward: "Township",
+                seller: "Teacher John",
+                rating: 4.9,
+                reviews: 23,
+                image: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=400",
+                description: "KCSE Math tutor available. 10 years experience. Form 1-4 and KCPE. Home visits in Thika. Per hour rate. Proven results.",
+                features: ["Math", "KCSE", "Home"],
+                verified: false,
+                negotiable: true,
+                views: 234,
+                jobType: "service"
+            },
+            {
+                id: 88,
+                title: "Plumber - Emergency Services",
+                price: 2000,
+                originalPrice: 0,
+                condition: "new",
+                category: "jobs",
+                county: "Nairobi",
+                constituency: "Westlands",
+                ward: "Highridge",
+                seller: "Quick Fix Plumbing",
+                rating: 4.6,
+                reviews: 45,
+                image: "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?w=400",
+                description: "Professional plumber available 24/7. Leak repairs, toilet fixing, pipe installation. Call out fee KSh 1000. Tools included.",
+                features: ["24/7", "Emergency", "Tools"],
+                verified: true,
+                negotiable: true,
+                views: 312,
+                jobType: "service"
+            },
+            {
+                id: 89,
+                title: "Graphic Designer - Freelance",
+                price: 5000,
+                originalPrice: 0,
+                condition: "new",
+                category: "jobs",
+                county: "Nairobi",
+                constituency: "Kasarani",
+                ward: "Kasarani",
+                seller: "Creative Studio",
+                rating: 4.8,
+                reviews: 34,
+                image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=400",
+                description: "Professional graphic designer. Logos, flyers, social media graphics. Per project pricing. Portfolio available. Quick turnaround.",
+                features: ["Graphics", "Logo", "Social Media"],
+                verified: false,
+                negotiable: true,
+                views: 189,
+                jobType: "service"
+            },
+            {
+                id: 90,
+                title: "Driver - Private / Uber",
+                price: 25000,
+                originalPrice: 0,
+                condition: "new",
+                category: "jobs",
+                county: "Mombasa",
+                constituency: "Nyali",
+                ward: "Kongowea",
+                seller: "Reliable Driver",
+                rating: 4.7,
+                reviews: 12,
+                image: "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=400",
+                description: "Experienced driver with 8 years experience. Clean license. Can drive manual and automatic. Available for private or Uber driving.",
+                features: ["Experienced", "Clean License", "Manual/Auto"],
+                verified: false,
+                negotiable: true,
+                views: 267,
+                jobType: "service"
+            },
+
+            // AGRICULTURE & FARMING (5 items)
+            {
+                id: 91,
+                title: "Dairy Cow - Fresian",
+                price: 85000,
+                originalPrice: 120000,
+                condition: "used",
+                category: "home",
+                county: "Uasin Gishu",
+                constituency: "Turbo",
+                ward: "Turbo",
+                seller: "Dairy Farmer",
+                rating: 4.8,
+                reviews: 23,
+                image: "https://images.unsplash.com/photo-1527153857715-3908f2bae5e8?w=400",
+                description: "High yielding Fresian cow. Producing 20 liters daily. 2nd lactation. Vaccinated. Healthy. Delivery possible.",
+                features: ["20L/day", "Fresian", "Healthy"],
+                verified: false,
+                negotiable: true,
+                views: 312
+            },
+            {
+                id: 92,
+                title: "Day Old Chicks - Kienyeji",
+                price: 100,
+                originalPrice: 150,
+                condition: "new",
+                category: "home",
+                county: "Kajiado",
+                constituency: "Kajiado Central",
+                ward: "Ildamat",
+                seller: "Hatchery",
+                rating: 4.6,
+                reviews: 45,
+                image: "https://images.unsplash.com/photo-1548550023-2bdb3c5b7586?w=400",
+                description: "Improved Kienyeji day old chicks. Vaccinated. Minimum order 50 chicks. Good for meat and eggs. Delivery available.",
+                features: ["Day Old", "Vaccinated", "Kienyeji"],
+                verified: true,
+                negotiable: false,
+                views: 445
+            },
+            {
+                id: 93,
+                title: "NPK Fertilizer - 50kg Bag",
+                price: 3500,
+                originalPrice: 4500,
+                condition: "new",
+                category: "home",
+                county: "Nakuru",
+                constituency: "Molo",
+                ward: "Molo",
+                seller: "Agrovet",
+                rating: 4.5,
+                reviews: 67,
+                image: "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=400",
+                description: "NPK 23:23:0 fertilizer. 50kg bag. Genuine product. For planting and top dressing. Bulk discount available.",
+                features: ["50kg", "NPK", "Genuine"],
+                verified: false,
+                negotiable: true,
+                views: 234
+            },
+            {
+                id: 94,
+                title: "Greenhouse - 8m x 15m",
+                price: 85000,
+                originalPrice: 150000,
+                condition: "used",
+                category: "home",
+                county: "Kiambu",
+                constituency: "Limuru",
+                ward: "Tigoni",
+                seller: "Greenhouse Tech",
+                rating: 4.7,
+                reviews: 12,
+                image: "https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?w=400",
+                description: "Metal frame greenhouse with UV film. 8x15 meters. Drip irrigation included. 2 years old. Good for tomatoes, capsicum.",
+                features: ["8x15m", "Drip", "UV Film"],
+                verified: false,
+                negotiable: true,
+                views: 189
+            },
+            {
+                id: 95,
+                title: "Water Pump - Diesel 3-inch",
+                price: 28000,
+                originalPrice: 45000,
+                condition: "used",
+                category: "home",
+                county: "Machakos",
+                constituency: "Yatta",
+                ward: "Matuu",
+                seller: "Farm Equipment",
+                rating: 4.4,
+                reviews: 8,
+                image: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=400",
+                description: "Diesel water pump, 3 inch outlet. High pressure. Good for irrigation. 1 year old. Serviced regularly. Hose included.",
+                features: ["3-inch", "Diesel", "High Pressure"],
+                verified: false,
+                negotiable: true,
+                views: 156
+            },
+
+            // CONSTRUCTION & HARDWARE (5 items)
+            {
+                id: 96,
+                title: "Cement - Bamburi 50kg",
+                price: 650,
+                originalPrice: 750,
+                condition: "new",
+                category: "home",
+                county: "Nairobi",
+                constituency: "Embakasi",
+                ward: "Embakasi Central",
+                seller: "Hardware Store",
+                rating: 4.8,
+                reviews: 123,
+                image: "https://images.unsplash.com/photo-1590644365607-1c5a06ae1b37?w=400",
+                description: "Bamburi cement, 50kg bag. Fresh stock. Bulk orders available. Free delivery for 50+ bags. Within Nairobi.",
+                features: ["50kg", "Bamburi", "Fresh"],
+                verified: true,
+                negotiable: false,
+                views: 567
+            },
+            {
+                id: 97,
+                title: "Roofing Sheets - Mabati 3m",
+                price: 850,
+                originalPrice: 1200,
+                condition: "new",
+                category: "home",
+                county: "Kisumu",
+                constituency: "Kisumu East",
+                ward: "Kolwa East",
+                seller: "Mabati Depot",
+                rating: 4.6,
+                reviews: 34,
+                image: "https://images.unsplash.com/photo-1565008447742-97f6f38c985c?w=400",
+                description: "Gauge 30 roofing sheets, 3 meters. Box profile. Pre-painted. 20 pieces available. Can deliver.",
+                features: ["3m", "Gauge 30", "Box"],
+                verified: false,
+                negotiable: true,
+                views: 234
+            },
+            {
+                id: 98,
+                title: "Wheelbarrow - Heavy Duty",
+                price: 4500,
+                originalPrice: 6500,
+                condition: "new",
+                category: "home",
+                county: "Nakuru",
+                constituency: "Nakuru Town East",
+                ward: "Biashara",
+                seller: "Hardware Plus",
+                rating: 4.5,
+                reviews: 19,
+                image: "https://images.unsplash.com/photo-1581147036324-c17ac41dd161?w=400",
+                description: "Heavy duty wheelbarrow. Pneumatic tire. 100kg capacity. Strong frame. Brand new. Assembled and ready.",
+                features: ["Heavy Duty", "100kg", "New"],
+                verified: false,
+                negotiable: true,
+                views: 145
+            },
+            {
+                id: 99,
+                title: "Power Drill - Bosch Professional",
+                price: 8500,
+                originalPrice: 15000,
+                condition: "used",
+                category: "home",
+                county: "Nairobi",
+                constituency: "Westlands",
+                ward: "Parklands",
+                seller: "Tool Hire",
+                rating: 4.7,
+                reviews: 28,
+                image: "https://images.unsplash.com/photo-1504148455328-c376907d081c?w=400",
+                description: "Bosch professional drill. Hammer function. 2 batteries and charger included. 1 year old. All bits included.",
+                features: ["Bosch", "Hammer", "2 Batteries"],
+                verified: false,
+                negotiable: true,
+                views: 189
+            },
+            {
+                id: 100,
+                title: "Paint - Crown 4 Liters",
+                price: 2500,
+                originalPrice: 3500,
+                condition: "new",
+                category: "home",
+                county: "Mombasa",
+                constituency: "Kisauni",
+                ward: "Bamburi",
+                seller: "Paint Center",
+                rating: 4.6,
+                reviews: 15,
+                image: "https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=400",
+                description: "Crown emulsion paint, 4 liters. White and colors available. Weather shield. 5 year guarantee. Fresh stock.",
+                features: ["4L", "Crown", "Weather Shield"],
+                verified: false,
+                negotiable: false,
+                views: 134
+            }
+        ];
+
+        // State Management
+        let currentProducts = [...products];
+        let filteredProducts = [...products];
+        let savedItems = JSON.parse(localStorage.getItem('sokoYetu_saved')) || [];
+        let recentSearches = JSON.parse(localStorage.getItem('sokoYetu_recent')) || [];
+        let comparisonItems = [];
+        let currentPage = 1;
+        const itemsPerPage = 12;
+        let currentCategory = 'all';
+        let searchQuery = '';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderFeaturedAds();
+            renderProducts();
+            renderCategoryFilters();
+            updateSavedCount();
+            setupEventListeners();
+        });
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            // Close autocomplete when clicking outside
+            document.addEventListener('click', (e) => {
+                const searchContainer = document.querySelector('.search-container');
+                const dropdown = document.getElementById('autocompleteDropdown');
+                if (!searchContainer.contains(e.target)) {
+                    dropdown.classList.remove('active');
+                }
+            });
+
+            // Infinite scroll
+            window.addEventListener('scroll', () => {
+                if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) {
+                    if (currentPage * itemsPerPage < filteredProducts.length) {
+                        loadMore();
+                    }
+                }
+            });
+        }
+
+        // Render Featured Ads (Scrolling Products)
+        function renderFeaturedAds() {
+            const featured = products.filter(p => p.verified || p.views > 300).slice(0, 8);
+            const scroll = document.getElementById('adsScroll');
+            
+            const cards = featured.map(product => `
+                <div class="ad-card" onclick="openProductModal(${product.id})">
+                    <span class="ad-badge">${product.condition === 'new' ? 'NEW' : 'HOT'}</span>
+                    <div class="ad-image">
+                        <img src="${product.image}" alt="${product.title}" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="ad-content">
+                        <div class="ad-price">KSh ${product.price.toLocaleString()}</div>
+                        <div class="ad-title">${product.title}</div>
+                        <div class="ad-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            ${product.ward}, ${product.county}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Duplicate for infinite scroll
+            scroll.innerHTML = cards + cards;
+        }
+
+        // Enhanced Search with Autocomplete
+        function handleSearchInput(value) {
+            searchQuery = value.toLowerCase();
+            const dropdown = document.getElementById('autocompleteDropdown');
+            
+            if (value.length > 0) {
+                dropdown.classList.add('active');
+                updateAutocomplete(value);
+            } else {
+                dropdown.classList.remove('active');
+            }
+            
+            // Real-time search
+            if (value.length > 2) {
+                performSearch(value);
+            } else if (value.length === 0) {
+                resetFilters();
+            }
+        }
+
+        function updateAutocomplete(query) {
+            // Update recent searches section
+            const recentSection = document.getElementById('recentSearches');
+            const recentList = document.getElementById('recentList');
+            
+            if (recentSearches.length > 0) {
+                recentSection.style.display = 'block';
+                recentList.innerHTML = recentSearches.slice(0, 3).map(term => `
+                    <div class="autocomplete-item" onclick="quickSearch('${term}')">
+                        <i class="fas fa-history"></i>
+                        <span>${term}</span>
+                    </div>
+                `).join('');
+            }
+            
+            // Filter suggestions based on query
+            const suggestions = [
+                ...products.map(p => p.title).filter(t => t.toLowerCase().includes(query.toLowerCase())).slice(0, 3),
+                ...Object.keys(locationData).filter(c => c.toLowerCase().includes(query.toLowerCase())),
+                ...['iPhone', 'Samsung', 'Toyota', 'Sofa', 'Laptop', 'House', 'Job'].filter(i => i.toLowerCase().includes(query.toLowerCase()))
+            ];
+            
+            // Add dynamic suggestions
+            const dynamicSection = document.createElement('div');
+            dynamicSection.className = 'autocomplete-section';
+            dynamicSection.innerHTML = '<div class="autocomplete-header">Suggestions</div>' +
+                suggestions.slice(0, 4).map(s => `
+                    <div class="autocomplete-item" onclick="quickSearch('${s}')">
+                        <i class="fas fa-search"></i>
+                        <span>${highlightMatch(s, query)}</span>
+                    </div>
+                `).join('');
+            
+            // Insert after recent searches
+            if (!document.getElementById('dynamicSuggestions')) {
+                dynamicSection.id = 'dynamicSuggestions';
+                recentSection.after(dynamicSection);
+            } else {
+                document.getElementById('dynamicSuggestions').replaceWith(dynamicSection);
+                dynamicSection.id = 'dynamicSuggestions';
+            }
+        }
+
+        function highlightMatch(text, query) {
+            const regex = new RegExp(`(${query})`, 'gi');
+            return text.replace(regex, '<span class="highlight">$1</span>');
+        }
+
+        function quickSearch(term) {
+            document.getElementById('searchBar').value = term;
+            document.getElementById('autocompleteDropdown').classList.remove('active');
+            performSearch(term);
+            
+            // Save to recent searches
+            if (!recentSearches.includes(term)) {
+                recentSearches.unshift(term);
+                if (recentSearches.length > 5) recentSearches.pop();
+                localStorage.setItem('sokoYetu_recent', JSON.stringify(recentSearches));
+            }
+        }
+
+        function performSearch(query) {
+            searchQuery = query.toLowerCase();
+            currentPage = 1;
+            
+            filteredProducts = products.filter(p => 
+                p.title.toLowerCase().includes(searchQuery) ||
+                p.description.toLowerCase().includes(searchQuery) ||
+                p.county.toLowerCase().includes(searchQuery) ||
+                p.constituency.toLowerCase().includes(searchQuery) ||
+                p.ward.toLowerCase().includes(searchQuery) ||
+                p.category.toLowerCase().includes(searchQuery) ||
+                p.seller.toLowerCase().includes(searchQuery)
+            );
+            
+            applyFilters(false);
+            showBreadcrumb(`Search: "${query}"`);
+        }
+
+        function handleSearchKeydown(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('autocompleteDropdown').classList.remove('active');
+                performSearch(e.target.value);
+            }
+        }
+
+        function showAutocomplete() {
+            if (document.getElementById('searchBar').value.length > 0) {
+                document.getElementById('autocompleteDropdown').classList.add('active');
+            }
+        }
+
+        function hideAutocomplete() {
+            setTimeout(() => {
+                document.getElementById('autocompleteDropdown').classList.remove('active');
+            }, 200);
+        }
+
+        // Category Filtering
+        function filterCategory(category) {
+            currentCategory = category;
+            currentPage = 1;
+            
+            // Update active pill
+            document.querySelectorAll('.category-pill').forEach(pill => {
+                pill.classList.remove('active');
+                if (pill.dataset.category === category) {
+                    pill.classList.add('active');
+                }
+            });
+            
+            if (category === 'all') {
+                filteredProducts = [...products];
+                hideBreadcrumb();
+            } else {
+                filteredProducts = products.filter(p => p.category === category);
+                showBreadcrumb(capitalizeFirst(category));
+            }
+            
+            applyFilters(false);
+        }
+
+        // Location Filtering
+        function updateConstituencies() {
+            const county = document.getElementById('countySelect').value;
+            const constituencySelect = document.getElementById('constituencySelect');
+            const wardSelect = document.getElementById('wardSelect');
+            
+            constituencySelect.innerHTML = '<option value="">All Constituencies</option>';
+            wardSelect.innerHTML = '<option value="">All Wards</option>';
+            
+            if (county && locationData[county]) {
+                Object.keys(locationData[county]).forEach(constituency => {
+                    constituencySelect.innerHTML += `<option value="${constituency}">${constituency}</option>`;
+                });
+            }
+            
+            filterByLocation();
+        }
+
+        function updateWards() {
+            const county = document.getElementById('countySelect').value;
+            const constituency = document.getElementById('constituencySelect').value;
+            const wardSelect = document.getElementById('wardSelect');
+            
+            wardSelect.innerHTML = '<option value="">All Wards</option>';
+            
+            if (county && constituency && locationData[county][constituency]) {
+                locationData[county][constituency].forEach(ward => {
+                    wardSelect.innerHTML += `<option value="${ward}">${ward}</option>`;
+                });
+            }
+            
+            filterByLocation();
+        }
+
+        function filterByLocation() {
+            applyFilters();
+        }
+
+        function filterByPrice() {
+            applyFilters();
+        }
+
+        function filterByCondition() {
+            applyFilters();
+        }
+
+        function applyFilters(updateDisplay = true) {
+            const county = document.getElementById('countySelect').value;
+            const constituency = document.getElementById('constituencySelect').value;
+            const ward = document.getElementById('wardSelect').value;
+            const minPrice = parseInt(document.getElementById('minPrice').value) || 0;
+            const maxPrice = parseInt(document.getElementById('maxPrice').value) || Infinity;
+            
+            const checkedConditions = Array.from(document.querySelectorAll('.condition-filters input:checked')).map(cb => cb.value);
+            
+            filteredProducts = filteredProducts.filter(p => {
+                const matchLocation = (!county || p.county === county) &&
+                                    (!constituency || p.constituency === constituency) &&
+                                    (!ward || p.ward === ward);
+                const matchPrice = p.price >= minPrice && p.price <= maxPrice;
+                const matchCondition = checkedConditions.includes(p.condition);
+                
+                return matchLocation && matchPrice && matchCondition;
+            });
+            
+            if (updateDisplay) {
+                currentPage = 1;
+                renderProducts();
+                updateActiveFilters();
+            }
+        }
+
+        function updateActiveFilters() {
+            const container = document.getElementById('activeFilters');
+            const filters = [];
+            
+            const county = document.getElementById('countySelect').value;
+            if (county) filters.push({ type: 'county', value: county, label: county });
+            
+            const minPrice = document.getElementById('minPrice').value;
+            const maxPrice = document.getElementById('maxPrice').value;
+            if (minPrice || maxPrice) {
+                filters.push({ 
+                    type: 'price', 
+                    value: 'price', 
+                    label: `KSh ${minPrice || 0} - ${maxPrice || '∞'}` 
+                });
+            }
+            
+            container.innerHTML = filters.map(f => `
+                <span class="filter-tag" onclick="removeFilter('${f.type}')">
+                    ${f.label}
+                    <i class="fas fa-times"></i>
+                </span>
+            `).join('');
+        }
+
+        function removeFilter(type) {
+            if (type === 'county') {
+                document.getElementById('countySelect').value = '';
+                updateConstituencies();
+            } else if (type === 'price') {
+                document.getElementById('minPrice').value = '';
+                document.getElementById('maxPrice').value = '';
+            }
+            applyFilters();
+        }
+
+        function clearLocation() {
+            document.getElementById('countySelect').value = '';
+            updateConstituencies();
+        }
+
+        function clearPrice() {
+            document.getElementById('minPrice').value = '';
+            document.getElementById('maxPrice').value = '';
+            applyFilters();
+        }
+
+        // Sorting
+        function sortProducts() {
+            const sortValue = document.getElementById('sortSelect').value;
+            
+            switch(sortValue) {
+                case 'price-low':
+                    filteredProducts.sort((a, b) => a.price - b.price);
+                    break;
+                case 'price-high':
+                    filteredProducts.sort((a, b) => b.price - a.price);
+                    break;
+                case 'newest':
+                    filteredProducts.sort((a, b) => b.id - a.id);
+                    break;
+                case 'popular':
+                    filteredProducts.sort((a, b) => b.views - a.views);
+                    break;
+            }
+            
+            currentPage = 1;
+            renderProducts();
+        }
+
+        // Render Products
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            const start = 0;
+            const end = currentPage * itemsPerPage;
+            const productsToShow = filteredProducts.slice(start, end);
+            
+            document.getElementById('resultsCount').textContent = 
+                `Showing ${productsToShow.length} of ${filteredProducts.length} items`;
+            
+            if (filteredProducts.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <h3 class="empty-title">No items found</h3>
+                        <p class="empty-text">
+                            We couldn't find any items matching your search. 
+                            Try adjusting your filters or search terms.
+                        </p>
+                        <button class="btn-primary" onclick="resetFilters()">
+                            <i class="fas fa-undo"></i>
+                            Clear All Filters
+                        </button>
+                        <div style="margin-top: 2rem; padding: 1.5rem; background: #f8f9fa; border-radius: 12px;">
+                            <p style="color: var(--gray); margin-bottom: 1rem;">
+                                <i class="fas fa-lightbulb" style="color: var(--accent);"></i>
+                                Can't find what you're looking for?
+                            </p>
+                            <button class="btn-primary" onclick="requestItem()" style="background: var(--secondary);">
+                                <i class="fas fa-bell"></i>
+                                Request This Item
+                            </button>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('loadMoreContainer').style.display = 'none';
+                return;
+            }
+            
+            grid.innerHTML = productsToShow.map(product => createProductCard(product)).join('');
+            
+            // Show/hide load more button
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+            if (end >= filteredProducts.length) {
+                document.getElementById('loadMoreContainer').style.display = 'none';
+            } else {
+                document.getElementById('loadMoreContainer').style.display = 'block';
+                loadMoreBtn.disabled = false;
+                loadMoreBtn.innerHTML = '<span>Load More Items</span><i class="fas fa-chevron-down"></i>';
+            }
+        }
+
+        function createProductCard(product) {
+            const isSaved = savedItems.includes(product.id);
+            const savedClass = isSaved ? 'saved' : '';
+            const heartIcon = isSaved ? 'fas' : 'far';
+            
+            return `
+                <div class="product-card" onclick="openProductModal(${product.id})">
+                    <div class="product-image-container">
+                        <img src="${product.image}" alt="${product.title}" class="product-image" loading="lazy">
+                        <span class="condition-badge condition-${product.condition}">${formatCondition(product.condition)}</span>
+                        ${product.verified ? '<span class="verified-badge"><i class="fas fa-check-circle"></i> Verified</span>' : ''}
+                        <button class="save-btn ${savedClass}" onclick="toggleSave(event, ${product.id})">
+                            <i class="${heartIcon} fa-heart"></i>
+                        </button>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-price">
+                            ${formatPrice(product.price)}
+                            ${product.negotiable ? '<span class="negotiable">Negotiable</span>' : ''}
+                        </div>
+                        <h3 class="product-title">${product.title}</h3>
+                        <div class="product-meta">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>${product.ward}, ${product.constituency}</span>
+                        </div>
+                        ${product.features ? `
+                            <div class="product-features">
+                                ${product.features.slice(0, 2).map(f => `<span class="feature-tag">${f}</span>`).join('')}
+                            </div>
+                        ` : ''}
+                        <div class="seller-info">
+                            <div class="seller-avatar">${getInitials(product.seller)}</div>
+                            <div class="seller-details">
+                                <div class="seller-name">${product.seller}</div>
+                                <div class="seller-location">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    ${product.county}
+                                </div>
+                            </div>
+                            <div class="rating">
+                                <i class="fas fa-star"></i>
+                                <span>${product.rating}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function loadMore() {
+            const btn = document.getElementById('loadMoreBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading"></div> Loading...';
+            
+            setTimeout(() => {
+                currentPage++;
+                renderProducts();
+            }, 500);
+        }
+
+        // Product Modal
+        let currentProduct = null;
+
+        function openProductModal(id) {
+            currentProduct = products.find(p => p.id === id);
+            if (!currentProduct) return;
+            
+            // Update views
+            currentProduct.views++;
+            
+            // Populate modal
+            document.getElementById('modalImage').src = currentProduct.image;
+            document.getElementById('modalCondition').textContent = formatCondition(currentProduct.condition);
+            document.getElementById('modalCondition').className = `modal-condition condition-${currentProduct.condition}`;
+            document.getElementById('modalPrice').textContent = formatPrice(currentProduct.price);
+            document.getElementById('modalTitle').textContent = currentProduct.title;
+            document.getElementById('modalLocation').textContent = 
+                `${currentProduct.county}, ${currentProduct.constituency}, ${currentProduct.ward}`;
+            document.getElementById('modalDate').textContent = 'Posted 2 days ago';
+            document.getElementById('modalViews').textContent = `${currentProduct.views} views`;
+            document.getElementById('modalDescription').textContent = currentProduct.description;
+            
+            // Seller info
+            document.getElementById('sellerAvatar').textContent = getInitials(currentProduct.seller);
+            document.getElementById('sellerName').innerHTML = 
+                `${currentProduct.seller} ${currentProduct.verified ? '<i class="fas fa-check-circle verified-icon" title="Verified Seller"></i>' : ''}`;
+            document.getElementById('sellerRating').textContent = currentProduct.rating;
+            document.getElementById('sellerSales').textContent = `${currentProduct.reviews} sold`;
+            
+            // Reviews
+            renderReviews();
+            
+            // Save button state
+            const isSaved = savedItems.includes(id);
+            document.getElementById('saveText').textContent = isSaved ? 'Saved' : 'Save Item';
+            
+            // Show modal
+            document.getElementById('productModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            
+            // Update URL for sharing
+            history.pushState(null, null, `#product-${id}`);
+        }
+
+        function closeModal() {
+            document.getElementById('productModal').classList.remove('active');
+            document.body.style.overflow = '';
+            history.pushState(null, null, ' ');
+        }
+
+        function renderReviews() {
+            const container = document.getElementById('reviewsContainer');
+            const reviewCount = document.getElementById('reviewCount');
+            
+            reviewCount.textContent = `${currentProduct.reviews} review${currentProduct.reviews !== 1 ? 's' : ''}`;
+            
+            if (!currentProduct.reviewList || currentProduct.reviewList.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 2rem; color: var(--gray);">
+                        <i class="fas fa-comments" style="font-size: 2rem; margin-bottom: 0.5rem; opacity: 0.5;"></i>
+                        <p>No reviews yet. Be the first to review!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = currentProduct.reviewList.map(review => `
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="reviewer-info">
+                            <div class="reviewer-avatar">${getInitials(review.name)}</div>
+                            <div>
+                                <div class="reviewer-name">${review.name}</div>
+                                <div class="review-date">${review.date}</div>
+                            </div>
+                        </div>
+                        <div class="review-rating">
+                            ${Array(5).fill(0).map((_, i) => 
+                                `<i class="${i < review.rating ? 'fas' : 'far'} fa-star"></i>`
+                            ).join('')}
+                        </div>
+                    </div>
+                    <p class="review-text">${review.text}</p>
+                </div>
+            `).join('');
+        }
+
+        function submitReview() {
+            const input = document.getElementById('reviewInput');
+            const text = input.value.trim();
+            
+            if (!text) {
+                showToast('Please write a review first', 'error');
+                return;
+            }
+            
+            if (!currentProduct.reviewList) currentProduct.reviewList = [];
+            
+            currentProduct.reviewList.unshift({
+                name: "You",
+                date: "Just now",
+                rating: 5,
+                text: text
+            });
+            
+            input.value = '';
+            renderReviews();
+            showToast('Review posted successfully!', 'success');
+        }
+
+        // Actions
+        function toggleSave(e, id) {
+            e.stopPropagation();
+            
+            const index = savedItems.indexOf(id);
+            if (index > -1) {
+                savedItems.splice(index, 1);
+                showToast('Removed from saved items');
+            } else {
+                savedItems.push(id);
+                showToast('Item saved!', 'success');
+            }
+            
+            localStorage.setItem('sokoYetu_saved', JSON.stringify(savedItems));
+            updateSavedCount();
+            renderProducts();
+        }
+
+        function toggleSaveCurrent() {
+            if (!currentProduct) return;
+            toggleSave({ stopPropagation: () => {} }, currentProduct.id);
+            const isSaved = savedItems.includes(currentProduct.id);
+            document.getElementById('saveText').textContent = isSaved ? 'Saved' : 'Save Item';
+        }
+
+        function shareItem() {
+            if (!currentProduct) return;
+            
+            const url = window.location.href;
+            navigator.clipboard.writeText(url).then(() => {
+                showToast('Link copied to clipboard!', 'success');
+            });
+        }
+
+        function reportItem() {
+            showToast('Report submitted. We will review shortly.', 'success');
+        }
+
+        function compareItem() {
+            if (!currentProduct) return;
+            
+            if (comparisonItems.find(i => i.id === currentProduct.id)) {
+                showToast('Item already in comparison', 'error');
+                return;
+            }
+            
+            if (comparisonItems.length >= 3) {
+                showToast('You can compare up to 3 items', 'error');
+                return;
+            }
+            
+            comparisonItems.push(currentProduct);
+            updateComparisonBar();
+            showToast('Added to comparison', 'success');
+        }
+
+        function updateComparisonBar() {
+            const bar = document.getElementById('comparisonBar');
+            const container = document.getElementById('comparisonItems');
+            
+            if (comparisonItems.length === 0) {
+                bar.classList.remove('active');
+                return;
+            }
+            
+            bar.classList.add('active');
+            container.innerHTML = comparisonItems.map(item => `
+                <img src="${item.image}" alt="" class="comparison-thumb">
+            `).join('');
+        }
+
+        function compareNow() {
+            showToast('Comparison feature coming soon!', 'success');
+        }
+
+        function clearComparison() {
+            comparisonItems = [];
+            updateComparisonBar();
+        }
+
+        // Utility Functions
+        function formatCondition(condition) {
+            const map = {
+                'new': 'Brand New',
+                'like-new': 'Like New',
+                'used': 'Used'
+            };
+            return map[condition] || condition;
+        }
+
+        function formatPrice(price) {
+            if (price === 0) return 'Contact for Price';
+            return 'KSh ' + price.toLocaleString();
+        }
+
+        function getInitials(name) {
+            return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+        }
+
+        function capitalizeFirst(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        // Navigation & Breadcrumbs
+        function showBreadcrumb(text) {
+            document.getElementById('breadcrumbBar').classList.add('visible');
+            document.getElementById('breadcrumbText').textContent = text;
+        }
+
+        function hideBreadcrumb() {
+            document.getElementById('breadcrumbBar').classList.remove('visible');
+        }
+
+        function goBack() {
+            resetFilters();
+            hideBreadcrumb();
+        }
+
+        function resetFilters() {
+            currentCategory = 'all';
+            searchQuery = '';
+            currentPage = 1;
+            filteredProducts = [...products];
+            
+            document.getElementById('searchBar').value = '';
+            document.getElementById('countySelect').value = '';
+            document.getElementById('constituencySelect').innerHTML = '<option value="">All Constituencies</option>';
+            document.getElementById('wardSelect').innerHTML = '<option value="">All Wards</option>';
+            document.getElementById('minPrice').value = '';
+            document.getElementById('maxPrice').value = '';
+            document.querySelectorAll('.condition-filters input').forEach(cb => cb.checked = true);
+            
+            document.querySelectorAll('.category-pill').forEach(pill => {
+                pill.classList.remove('active');
+                if (pill.dataset.category === 'all') pill.classList.add('active');
+            });
+            
+            document.getElementById('activeFilters').innerHTML = '';
+            
+            renderProducts();
+            hideBreadcrumb();
+        }
+
+        function resetHome() {
+            resetFilters();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Header Actions
+        function showSaved() {
+            if (savedItems.length === 0) {
+                showToast('No saved items yet', 'error');
+                return;
+            }
+            
+            filteredProducts = products.filter(p => savedItems.includes(p.id));
+            currentPage = 1;
+            renderProducts();
+            showBreadcrumb(`Saved Items (${savedItems.length})`);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showMessages() {
+            showToast('Messages feature coming soon!', 'success');
+        }
+
+        function openSellModal() {
+            window.location.href = 'seller.html';
+        }
+
+        function requestItem() {
+            const query = document.getElementById('searchBar').value;
+            showToast(`Request for "${query}" submitted. Sellers will be notified!`, 'success');
+        }
+
+        function viewAllFeatured() {
+            filteredProducts = products.filter(p => p.verified || p.views > 300);
+            currentPage = 1;
+            renderProducts();
+            showBreadcrumb('Featured Deals');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleSearchScope() {
+            showToast('Search scope toggled', 'success');
+        }
+
+        function toggleMobileFilters() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('mobile-open');
+        }
+
+        // Category Filters Sidebar
+        function renderCategoryFilters() {
+            const categories = [
+                { id: 'electronics', name: 'Electronics', count: products.filter(p => p.category === 'electronics').length },
+                { id: 'phones', name: 'Phones', count: products.filter(p => p.category === 'phones').length },
+                { id: 'vehicles', name: 'Vehicles', count: products.filter(p => p.category === 'vehicles').length },
+                { id: 'furniture', name: 'Furniture', count: products.filter(p => p.category === 'furniture').length },
+                { id: 'fashion', name: 'Fashion', count: products.filter(p => p.category === 'fashion').length },
+                { id: 'home', name: 'Home & Garden', count: products.filter(p => p.category === 'home').length },
+                { id: 'sports', name: 'Sports', count: products.filter(p => p.category === 'sports').length },
+                { id: 'property', name: 'Property', count: products.filter(p => p.category === 'property').length },
+                { id: 'jobs', name: 'Jobs', count: products.filter(p => p.category === 'jobs').length }
+            ];
+            
+            document.getElementById('categoryFilters').innerHTML = categories.map(cat => `
+                <div class="category-filter-item ${currentCategory === cat.id ? 'active' : ''}" 
+                     onclick="filterCategory('${cat.id}')">
+                    <span>${cat.name}</span>
+                    <span class="category-count">${cat.count}</span>
+                </div>
+            `).join('');
+        }
+
+        // Toast Notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = toast.querySelector('i');
+            
+            toast.className = 'toast show ' + type;
+            document.getElementById('toastMessage').textContent = message;
+            
+            if (type === 'success') {
+                icon.className = 'fas fa-check-circle';
+            } else if (type === 'error') {
+                icon.className = 'fas fa-exclamation-circle';
+            }
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function updateSavedCount() {
+            const count = savedItems.length;
+            const badge = document.getElementById('savedCount');
+            if (count > 0) {
+                badge.textContent = count;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        // Handle browser back button
+        window.addEventListener('popstate', () => {
+            if (document.getElementById('productModal').classList.contains('active')) {
+                closeModal();
+            }
+        });
+
+        // Close modal on escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+    <!-- Frontend reports module (ESM) - uses Vite env variables -->
+    <script type="module" src="/frontend-reports.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# Environment Variables - NEVER COMMIT
+.env
+.env.local
+.env.*.local
+
+# Node modules (if using npm)
+node_modules/
+package-lock.json
+yarn.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Build/dist
+dist/
+build/
+
+# Sensitive files
+*.pem
+*.key
+secrets.json
