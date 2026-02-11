@@ -398,6 +398,24 @@ That's it! Your database is ready.
 3. Use filters to search:
    - Category
    - Price range
+
+## 🔁 Deploy to Netlify
+
+1. Push this repository to GitHub (if not already).
+2. In Netlify, click "New site from Git" and connect your GitHub repo.
+3. Set the following environment variables in Netlify > Site settings > Build & deploy > Environment:
+   - `SUPABASE_URL` — your Supabase project URL
+   - `SUPABASE_ANON_KEY` — your Supabase anon/public key
+   - `SUPABASE_SERVICE_ROLE_KEY` — **server-side only** (used by Netlify functions)
+   - `OPENAI_API_KEY` — optional (used by `get-reported-users` summarization)
+4. Netlify will publish the repository root and deploy serverless functions from `netlify/functions`.
+5. Function endpoints (after deploy):
+   - `/.netlify/functions/get-config` — returns public Supabase URL + anon key
+   - `/.netlify/functions/get-reported-users` — server-side endpoint (uses service role key)
+
+Local testing:
+- Run `npm install` to install function dependencies, then run `node server.js` (development static server).
+
    - Location
    - Condition
 

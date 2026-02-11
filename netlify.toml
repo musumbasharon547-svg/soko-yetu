@@ -1,0 +1,10 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[dev]
+  command = "node server.js"
+  port = 8000
+
+[functions]
+  node_bundler = "esbuild"
